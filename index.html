@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bot Identity Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style id="dynamic-style"></style>
@@ -198,6 +199,56 @@
                         ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h, Math.random()*1.5, 0, Math.PI*2); ctx.fill();
                     }
                 }
+            },
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff41; --secondary-color: #003b00; --panel-bg: rgba(0, 10, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: transparent; border: 1px solid #00ff41; color: #00ff41; box-shadow: 0 0 10px rgba(0,255,65,0.2); }
+                    .btn:hover { background: #00ff41; color: #000; box-shadow: 0 0 20px rgba(0,255,65,0.6); }
+                    .inp { background: #000; border: 1px solid #008f11; color: #00ff41; }
+                    .glass-panel { border-radius: 0; border: 1px solid #008f11; }
+                `,
+                phrases: { title: 'ZION MAINFRAME', sub: 'Wake up, Neo...', submit1: 'ENTER MATRIX (Rank)', submit2: 'BEND SPOON (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '15px monospace';
+                    for(let i=0; i<w/15; i++) {
+                        if(Math.random()>0.97) ctx.fillText(String.fromCharCode(0x30A0 + Math.random() * 96), i*15, Math.random()*h);
+                    }
+                }
+            },
+            {
+                id: 'synthwave',
+                name: 'Outrun',
+                fonts: ['https://fonts.googleapis.com/css2?family=Righteous&family=Varela+Round&display=swap'],
+                css: `
+                    :root { --bg-color: #0b0c10; --text-color: #ff00ff; --accent-color: #00ffff; --secondary-color: #2b00ff; --panel-bg: rgba(11, 12, 16, 0.85); --font-main: 'Varela Round', sans-serif; --font-head: 'Righteous', cursive; }
+                    .btn { background: linear-gradient(90deg, #ff00ff, #00ffff); color: #0b0c10; border: none; font-family: 'Righteous'; letter-spacing: 1px; border-radius: 5px; }
+                    .btn:hover { box-shadow: 0 0 15px #ff00ff, 0 0 25px #00ffff; }
+                    .inp { background: #1a1a2e; border: 2px solid #ff00ff; color: #00ffff; border-radius: 5px; }
+                    h1 { text-shadow: 2px 2px 0px #00ffff, -2px -2px 0px #ff00ff; }
+                    .glass-panel { box-shadow: 0 0 30px rgba(255,0,255,0.3); border: 1px solid #ff00ff; border-radius: 10px;}
+                `,
+                phrases: { title: 'NEON GRID', sub: 'Cruising the digital highway', submit1: 'OVERDRIVE (Rank)', submit2: 'SYNTH TUNE (Show)' },
+                renderBg: (ctx, w, h) => {
+                    const grad = ctx.createLinearGradient(0,0,0,h);
+                    grad.addColorStop(0, '#0f0c29'); grad.addColorStop(0.5, '#302b63'); grad.addColorStop(1, '#24243e');
+                    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+
+                    ctx.strokeStyle = 'rgba(255, 0, 255, 0.2)';
+                    ctx.lineWidth = 2;
+                    // Draw vanishing grid
+                    const cy = h * 0.6;
+                    ctx.beginPath();
+                    for(let i=0; i<w; i+=50) { ctx.moveTo(w/2, cy); ctx.lineTo(i, h); }
+                    for(let i=0; i<h-cy; i+=30) { ctx.moveTo(0, cy+i); ctx.lineTo(w, cy+i); }
+                    ctx.stroke();
+                }
             }
         ];
 
@@ -336,6 +387,27 @@
             div.style.color = isError ? '#ff5555' : 'inherit';
             div.innerText = `> ${msg}`;
             con.prepend(div);
+
+            // SweetAlert2 Integration
+            if (msg.includes('SUCCESS:')) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: msg.replace('SUCCESS:', '').trim(),
+                    background: 'var(--panel-bg)',
+                    color: 'var(--text-color)',
+                    confirmButtonColor: 'var(--accent-color)'
+                });
+            } else if (isError) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: msg.replace(/ERROR:|API ERROR:|NET ERROR:/g, '').trim(),
+                    background: 'var(--panel-bg)',
+                    color: 'var(--text-color)',
+                    confirmButtonColor: 'var(--accent-color)'
+                });
+            }
         }
 
         async function executeAction(type) {
@@ -362,8 +434,7 @@
                     }
 
                     const formData = new FormData();
-                    formData.append('photo', JSON.stringify({ type: "static", photo: "attach://pic" }));
-                    formData.append('pic', file);
+                    formData.append('photo', file);
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
