@@ -6,6 +6,7 @@
     <title>Bot Identity Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <style id="dynamic-style"></style>
 
@@ -198,6 +199,120 @@
                         ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h, Math.random()*1.5, 0, Math.PI*2); ctx.fill();
                     }
                 }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500&display=swap'],
+                css: `
+                    :root { --bg-color: #0b0c10; --text-color: #0ff; --accent-color: #f0f; --secondary-color: #1f2833; --panel-bg: rgba(11, 12, 16, 0.85); --font-main: 'Rajdhani', sans-serif; --font-head: 'Orbitron', sans-serif; }
+                    .btn { background: transparent; border: 2px solid #0ff; color: #0ff; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.2); }
+                    .btn:hover { background: #0ff; color: #000; box-shadow: 0 0 20px rgba(0, 255, 255, 1); }
+                    .inp { background: rgba(0, 255, 255, 0.05); border: 1px solid #f0f; color: #fff; font-family: 'Rajdhani'; }
+                    .glass-panel { border-left: 4px solid #f0f; border-right: 4px solid #0ff; }
+                    h2 { text-shadow: 2px 2px 0px #f0f, -2px -2px 0px #0ff; }
+                `,
+                phrases: { title: 'NEURAL LINK ACTIVE', sub: 'Connect to the Construct', submit1: 'JACK IN (Rank)', submit2: 'UPLOAD DATA (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#0b0c10'; ctx.fillRect(0,0,w,h);
+                    ctx.strokeStyle = 'rgba(255, 0, 255, 0.2)';
+                    ctx.lineWidth = 1;
+                    const gridSize = 40;
+                    for(let x=0; x<w; x+=gridSize) {
+                        ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke();
+                    }
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+                    for(let y=0; y<h; y+=gridSize) {
+                        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+                    }
+                }
+            },
+            {
+                id: 'synthwave',
+                name: 'Outrun 1984',
+                fonts: ['https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #2b0b3d; --text-color: #ff00ff; --accent-color: #00ffff; --secondary-color: #1a0525; --panel-bg: rgba(43, 11, 61, 0.8); --font-main: 'Outfit', sans-serif; --font-head: 'Press Start 2P', cursive; }
+                    .btn { background: linear-gradient(180deg, #ff00ff 0%, #8a2be2 100%); color: #fff; font-family: 'Outfit'; font-weight: bold; font-size: 1.2rem; border: 2px solid #00ffff; box-shadow: 0 4px 15px rgba(255, 0, 255, 0.6); }
+                    .btn:hover { background: linear-gradient(180deg, #00ffff 0%, #008080 100%); border-color: #ff00ff; box-shadow: 0 4px 15px rgba(0, 255, 255, 0.6); }
+                    .inp { background: rgba(0,0,0,0.5); border: 2px solid #8a2be2; color: #00ffff; }
+                    .glass-panel { border-bottom: 4px solid #ff00ff; box-shadow: 0 10px 30px rgba(255,0,255,0.2); }
+                    h2 { font-size: 1.5rem !important; line-height: 1.8; text-shadow: 3px 3px 0px #00ffff; }
+                `,
+                phrases: { title: 'RETRO WAVES', sub: 'Cruising the digital highway', submit1: 'HIT GAS (Rank)', submit2: 'CHANGE TRACK (Show)' },
+                renderBg: (ctx, w, h) => {
+                    const grad = ctx.createLinearGradient(0,0,0,h);
+                    grad.addColorStop(0, '#10051d');
+                    grad.addColorStop(0.5, '#2b0b3d');
+                    grad.addColorStop(1, '#ff007f');
+                    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+
+                    // Sun
+                    ctx.fillStyle = '#ffcc00';
+                    ctx.beginPath(); ctx.arc(w/2, h/2, 100, 0, Math.PI*2); ctx.fill();
+
+                    // Grid lines bottom half
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
+                    ctx.lineWidth = 2;
+                    for(let i=h/2; i<h; i+=20) {
+                        ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(w,i); ctx.stroke();
+                    }
+                }
+            },
+            {
+                id: 'space',
+                name: 'Deep Space',
+                fonts: ['https://fonts.googleapis.com/css2?family=Exo+2:wght@300;600&family=Space+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #030a16; --text-color: #e0e6ed; --accent-color: #4a90e2; --secondary-color: #121c2d; --panel-bg: rgba(18, 28, 45, 0.7); --font-main: 'Exo 2', sans-serif; --font-head: 'Space Mono', monospace; }
+                    .btn { background: rgba(74, 144, 226, 0.2); color: #4a90e2; border: 1px solid #4a90e2; backdrop-filter: blur(5px); border-radius: 30px; font-weight: 600; letter-spacing: 1px; }
+                    .btn:hover { background: #4a90e2; color: #fff; box-shadow: 0 0 20px rgba(74, 144, 226, 0.6); }
+                    .inp { background: rgba(0,0,0,0.3); border: none; border-bottom: 2px solid #4a90e2; color: #fff; text-align: center; border-radius: 0; }
+                    .glass-panel { border-radius: 30px; box-shadow: inset 0 0 20px rgba(74, 144, 226, 0.1); }
+                `,
+                phrases: { title: 'ORBITAL STATION', sub: 'Initiating telemetry updates', submit1: 'LAUNCH (Rank)', submit2: 'TRANSMIT (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#030a16'; ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#fff';
+                    // Stars
+                    for(let i=0; i<200; i++) {
+                        const size = Math.random() * 2;
+                        const opacity = Math.random();
+                        ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
+                        ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h, size, 0, Math.PI*2); ctx.fill();
+                    }
+                    // Nebula hint
+                    const nGrad = ctx.createRadialGradient(w*0.8, h*0.2, 0, w*0.8, h*0.2, 400);
+                    nGrad.addColorStop(0, 'rgba(74, 144, 226, 0.1)');
+                    nGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = nGrad; ctx.fillRect(0,0,w,h);
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #00ff41; --accent-color: #008f11; --secondary-color: #003b00; --panel-bg: rgba(0,0,0,0.85); --font-main: 'Courier Prime', monospace; --font-head: 'Courier Prime', monospace; }
+                    .btn { background: #000; color: #00ff41; border: 1px solid #00ff41; font-weight: bold; }
+                    .btn:hover { background: #00ff41; color: #000; }
+                    .inp { background: #000; border: 1px solid #008f11; color: #00ff41; }
+                    .glass-panel { border: 1px solid #003b00; box-shadow: 0 0 15px #00ff41; }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'Wake up, Neo...', submit1: 'TAKE RED PILL', submit2: 'ENTER MATRIX' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#00ff41'; ctx.font = '16px "Courier Prime"';
+
+                    // A simple falling code simulation logic stored globally could be better,
+                    // but for this stateless render loop we'll do random characters.
+                    for(let i=0; i<w/20; i++) {
+                        if(Math.random() > 0.95) {
+                           const char = String.fromCharCode(0x30A0 + Math.random() * 96);
+                           ctx.fillText(char, i*20, Math.random()*h);
+                        }
+                    }
+                }
             }
         ];
 
@@ -362,8 +477,7 @@
                     }
 
                     const formData = new FormData();
-                    formData.append('photo', JSON.stringify({ type: "static", photo: "attach://pic" }));
-                    formData.append('pic', file);
+                    formData.append('photo', file);
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
@@ -392,11 +506,35 @@
                 if(data.ok) {
                     log('SUCCESS: Updated.', false);
                     log(JSON.stringify(data.result));
+                    Swal.fire({
+                        title: 'Success!',
+                        text: 'Bot identity updated successfully.',
+                        icon: 'success',
+                        background: 'var(--panel-bg)',
+                        color: 'var(--text-color)',
+                        confirmButtonColor: 'var(--accent-color)'
+                    });
                 } else {
                     log(`API ERROR: ${data.description}`, true);
+                    Swal.fire({
+                        title: 'API Error',
+                        text: data.description,
+                        icon: 'error',
+                        background: 'var(--panel-bg)',
+                        color: 'var(--text-color)',
+                        confirmButtonColor: 'var(--accent-color)'
+                    });
                 }
             } catch(e) {
                 log(`NET ERROR: ${e.message}`, true);
+                Swal.fire({
+                    title: 'Network Error',
+                    text: e.message,
+                    icon: 'error',
+                    background: 'var(--panel-bg)',
+                    color: 'var(--text-color)',
+                    confirmButtonColor: 'var(--accent-color)'
+                });
             }
         }
 
