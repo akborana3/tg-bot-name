@@ -350,6 +350,27 @@
                             <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;">
                         </div>
 
+                        <div class="relative group mt-2">
+                            <label class="block text-xs uppercase tracking-widest mb-1 opacity-50">Target Language (For Show)</label>
+                            <input list="languages" id="langInput" value="en" class="inp w-full p-2 rounded text-base outline-none focus:ring-2 focus:ring-[var(--accent-color)]" placeholder="Search language code...">
+                            <datalist id="languages">
+                                <option value="en" label="English">
+                                <option value="ru" label="Russian">
+                                <option value="es" label="Spanish">
+                                <option value="fr" label="French">
+                                <option value="de" label="German">
+                                <option value="it" label="Italian">
+                                <option value="pt" label="Portuguese">
+                                <option value="hi" label="Hindi">
+                                <option value="zh" label="Chinese">
+                                <option value="ar" label="Arabic">
+                                <option value="ja" label="Japanese">
+                                <option value="ko" label="Korean">
+                                <option value="tr" label="Turkish">
+                                <option value="id" label="Indonesian">
+                            </datalist>
+                        </div>
+
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <button onclick="executeAction('rank')" class="btn py-4 px-6 rounded transition-all font-bold">
                                 ${theme.phrases.submit1}
@@ -491,9 +512,10 @@
                     const val = document.getElementById('mainInput').value;
                     const payload = { [conf.param]: val };
 
-                    // Rank = Global (No Lang), Show = En (Lang 'en')
+                    // Rank = Global (No Lang), Show = user selected lang
                     if(type === 'show') {
-                        payload['language_code'] = 'en';
+                        const langCode = document.getElementById('langInput').value.trim() || 'en';
+                        payload['language_code'] = langCode;
                     }
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
