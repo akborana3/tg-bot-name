@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -310,6 +312,92 @@
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
                 }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Blinker:wght@400;700&family=Geo&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0d1a; --text-color: #fdf500; --accent-color: #00ffcc; --secondary-color: #1a1a33; --panel-bg: rgba(13,13,26,0.85); --font-main: 'Blinker', sans-serif; --font-head: 'Geo', sans-serif; }
+                    .btn { background: #fdf500; color: #0d0d1a; border: 2px solid #00ffcc; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; clip-path: polygon(0 0, 100% 0, 100% 80%, 90% 100%, 0 100%); }
+                    .btn:hover { background: #00ffcc; color: #0d0d1a; border-color: #fdf500; }
+                    .inp { background: #1a1a33; border: 1px solid #fdf500; color: #00ffcc; }
+                    .inp:focus { box-shadow: 0 0 10px rgba(0, 255, 204, 0.5); }
+                    .glass-panel { border-left: 4px solid #fdf500; border-right: 4px solid #00ffcc; border-radius: 0; }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Jack into the system', submit1: 'UPLOAD RANK', submit2: 'SPOOF SHOW ID' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#0d0d1a'; ctx.fillRect(0,0,w,h);
+                    ctx.strokeStyle = 'rgba(253, 245, 0, 0.2)';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < w; i += 40) {
+                        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+                    }
+                    for (let i = 0; i < h; i += 40) {
+                        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+                    }
+                    ctx.fillStyle = 'rgba(0, 255, 204, 0.5)';
+                    for (let i=0; i<10; i++) {
+                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*100, 2);
+                    }
+                }
+            },
+            {
+                id: 'ocean',
+                name: 'Deep Blue',
+                fonts: ['https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #001f3f; --text-color: #7fdbff; --accent-color: #39cccc; --secondary-color: #00152b; --panel-bg: rgba(0, 31, 63, 0.7); --font-main: 'Quicksand', sans-serif; --font-head: 'Quicksand', sans-serif; }
+                    .btn { background: rgba(57, 204, 204, 0.2); color: #7fdbff; border: 1px solid #39cccc; border-radius: 20px; transition: all 0.3s ease; }
+                    .btn:hover { background: #39cccc; color: #001f3f; box-shadow: 0 0 15px #7fdbff; }
+                    .inp { background: rgba(0, 21, 43, 0.8); border: 1px solid #7fdbff; color: #39cccc; border-radius: 10px; }
+                    .glass-panel { backdrop-filter: blur(8px); border: 1px solid rgba(127, 219, 255, 0.2); border-radius: 20px; }
+                `,
+                phrases: { title: 'AQUATIC LINK', sub: 'Submerge your identity', submit1: 'BROADCAST RANK', submit2: 'TRANSMIT SHOW' },
+                renderBg: (ctx, w, h) => {
+                    let grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#00152b');
+                    grad.addColorStop(1, '#003366');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = 'rgba(127, 219, 255, 0.3)';
+                    let time = Date.now() / 1000;
+                    for (let i = 0; i < 30; i++) {
+                        let x = (Math.sin(time + i) * 50) + (i * w / 30);
+                        let y = h - ((time * 20 * (i % 3 + 1)) % h);
+                        ctx.beginPath();
+                        ctx.arc(x, y, (i % 5) + 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            },
+            {
+                id: 'retro',
+                name: '8-Bit Arcade',
+                fonts: ['https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'],
+                css: `
+                    :root { --bg-color: #222; --text-color: #fff; --accent-color: #ffcc00; --secondary-color: #444; --panel-bg: #000; --font-main: 'Press Start 2P', cursive; --font-head: 'Press Start 2P', cursive; }
+                    body { font-size: 12px; }
+                    .btn { background: #ffcc00; color: #000; border: 4px solid #fff; border-radius: 0; padding: 10px; }
+                    .btn:hover { background: #fff; color: #000; border-color: #ffcc00; }
+                    .inp { background: #222; border: 4px solid #fff; color: #ffcc00; border-radius: 0; }
+                    .glass-panel { border: 4px solid #ffcc00; padding: 20px; image-rendering: pixelated; border-radius: 0; }
+                    h2 { font-size: 1.5rem !important; }
+                    p { font-size: 0.8rem; line-height: 1.5; }
+                `,
+                phrases: { title: 'PLAYER 1', sub: 'INSERT COIN TO CONTINUE', submit1: 'START GAME', submit2: 'HIGH SCORE' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#111'; ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#333';
+                    for (let i = 0; i < w; i += 20) {
+                        for (let j = 0; j < h; j += 20) {
+                            if ((i/20 + j/20) % 2 === 0) {
+                                ctx.fillRect(i, j, 20, 20);
+                            }
+                        }
+                    }
+                }
             }
         ];
 
@@ -328,7 +416,7 @@
                     
                     <div class="mb-10 text-center">
                         <h2 class="text-4xl md:text-5xl mb-2 font-bold" style="color: var(--accent-color)">${theme.name.toUpperCase()} MODE</h2>
-                        <p class="opacity-70 text-lg">${theme.phrases.sub}</p>
+                        <p class="opacity-70 text-lg" style="min-height: 1.5em"><span id="typed-sub"></span></p>
                     </div>
 
                     <div class="grid gap-6">
@@ -347,7 +435,9 @@
                         <div class="relative">
                             <label class="block text-xs uppercase tracking-widest mb-1 opacity-50" id="input-label">NEW NAME</label>
                             <textarea id="mainInput" rows="3" class="inp w-full p-4 rounded text-xl" placeholder="Enter new value..."></textarea>
-                            <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;">
+                            <div id="imageFileWrapper" style="display: none;" class="w-full">
+                                <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl bg-transparent file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-color)] file:text-[var(--bg-color)] hover:file:bg-white transition-all cursor-pointer">
+                            </div>
                         </div>
 
                         <div class="relative group mt-2">
@@ -425,15 +515,31 @@
             // 3. Inject HTML
             document.getElementById('app-root').innerHTML = getLayout(currentTheme);
 
-            // 4. Init Extra Features (like particles)
+            // 4. Initialize Animations
+            anime({
+                targets: '.glass-panel',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutCubic'
+            });
+
+            new Typed('#typed-sub', {
+                strings: [currentTheme.phrases.sub],
+                typeSpeed: 50,
+                showCursor: true,
+                cursorChar: '|'
+            });
+
+            // 5. Init Extra Features (like particles)
             if(currentTheme.initExtra) {
                 currentTheme.initExtra();
             }
 
-            // 5. Start Canvas Animation
+            // 6. Start Canvas Animation
             initCanvas();
 
-            // 5. Start Clock
+            // 7. Start Clock
             setInterval(() => {
                 const now = new Date();
                 const time = now.toLocaleTimeString();
@@ -461,10 +567,10 @@
             // Toggle Input vs File manually to preserve your layout bounds
             if(mode === 'photo') {
                 document.getElementById('mainInput').style.display = 'none';
-                document.getElementById('imageFile').style.display = 'block';
+                document.getElementById('imageFileWrapper').style.display = 'block';
             } else {
                 document.getElementById('mainInput').style.display = 'block';
-                document.getElementById('imageFile').style.display = 'none';
+                document.getElementById('imageFileWrapper').style.display = 'none';
             }
         }
 
@@ -492,10 +598,19 @@
 
                 if (editMode === 'photo') {
                     // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    const fileInput = document.getElementById('imageFile');
+                    const file = fileInput.files[0];
                     
                     if (!file) {
-                        log('ERROR: Image file is required.', true);
+                        log('ERROR: Please select a valid image file first.', true);
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'Please select a valid image file first.',
+                            icon: 'error',
+                            confirmButtonText: 'OK',
+                            background: 'var(--panel-bg)',
+                            color: 'var(--text-color)'
+                        });
                         return;
                     }
 
