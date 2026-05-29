@@ -10,6 +10,7 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +78,131 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Bungee&family=Rajdhani:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0221; --text-color: #00ffff; --accent-color: #ff00ff; --secondary-color: #26004c; --panel-bg: rgba(13, 2, 33, 0.9); --font-main: 'Rajdhani', sans-serif; --font-head: 'Bungee', cursive; }
+                    .btn { background: #ff00ff; color: #fff; font-family: 'Bungee'; box-shadow: 0 0 10px #ff00ff, 4px 4px 0 #00ffff; border: none; text-transform: uppercase; }
+                    .btn:hover { background: #00ffff; color: #000; box-shadow: 0 0 15px #00ffff, -4px -4px 0 #ff00ff; }
+                    .inp { background: #1a0033; border: 2px solid #00ffff; color: #ff00ff; font-weight: bold; border-radius: 0; }
+                    .inp:focus { border-color: #ff00ff; box-shadow: 0 0 10px #ff00ff; }
+                    .glass-panel { border-left: 4px solid #ff00ff; border-right: 4px solid #00ffff; clip-path: polygon(0 0, 100% 0, 100% 90%, 95% 100%, 0 100%); }
+                `,
+                phrases: { title: 'NETRUNNER UPLINK', sub: 'Jack into the construct', submit1: 'EXECUTE DAEMON (Rank)', submit2: 'SPOOF IDENTITY (Show)' },
+                initExtra: () => {
+                    anime({
+                        targets: '.btn',
+                        scale: [0.9, 1],
+                        opacity: [0, 1],
+                        delay: anime.stagger(150, {start: 300}),
+                        easing: 'spring(1, 80, 10, 0)'
+                    });
+                    anime({
+                        targets: 'h2',
+                        translateX: [-50, 0],
+                        opacity: [0, 1],
+                        easing: 'easeOutQuad',
+                        duration: 800
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    // Futuristic grid lines that pan
+                    ctx.fillStyle = '#0d0221';
+                    ctx.fillRect(0, 0, w, h);
+
+                    const time = Date.now() / 1000;
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+                    ctx.lineWidth = 1;
+
+                    // Vertical lines panning
+                    ctx.beginPath();
+                    const panX = (time * 20) % 40;
+                    for(let x = panX; x < w; x += 40) {
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, h);
+                    }
+                    ctx.stroke();
+
+                    // Horizontal lines panning
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(255, 0, 255, 0.2)';
+                    const panY = (time * 20) % 40;
+                    for(let y = panY; y < h; y += 40) {
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(w, y);
+                    }
+                    ctx.stroke();
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff41; --secondary-color: #003300; --panel-bg: rgba(0, 10, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: rgba(0, 255, 65, 0.1); color: #00ff41; border: 1px solid #00ff41; text-transform: uppercase; letter-spacing: 2px; }
+                    .btn:hover { background: #00ff41; color: #000; box-shadow: 0 0 15px #00ff41; }
+                    .inp { background: rgba(0, 20, 0, 0.5); border: 1px solid #00ff41; color: #00ff41; font-family: 'Share Tech Mono'; }
+                    .glass-panel { border: 1px solid #00ff41; box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.2); }
+                `,
+                phrases: { title: 'WAKE UP, NEO', sub: 'Follow the White Rabbit', submit1: 'TAKE THE RED PILL (Rank)', submit2: 'TAKE THE BLUE PILL (Show)' },
+                initExtra: () => {
+                    anime({
+                        targets: '.glass-panel',
+                        opacity: [0, 1],
+                        duration: 2000,
+                        easing: 'easeInOutQuad'
+                    });
+                    anime({
+                        targets: '.btn',
+                        translateY: [20, 0],
+                        opacity: [0, 1],
+                        delay: anime.stagger(200),
+                        easing: 'easeOutExpo'
+                    });
+
+                    // Matrix Rain setup variables attached to window so renderBg can use them
+                    window.matrixRain = window.matrixRain || { initialized: false };
+                },
+                renderBg: (ctx, w, h) => {
+                    if (!window.matrixRain.initialized || window.matrixRain.w !== w) {
+                        window.matrixRain.w = w;
+                        window.matrixRain.fontSize = 16;
+                        window.matrixRain.columns = Math.floor(w / window.matrixRain.fontSize);
+                        window.matrixRain.drops = [];
+                        for(let x = 0; x < window.matrixRain.columns; x++) {
+                            window.matrixRain.drops[x] = 1;
+                        }
+                        window.matrixRain.initialized = true;
+                    }
+
+                    // Translucent black background to create trail
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0F0'; // Green text
+                    ctx.font = window.matrixRain.fontSize + 'px monospace';
+
+                    // Loop over drops
+                    for(let i = 0; i < window.matrixRain.drops.length; i++) {
+                        // Random character
+                        const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+
+                        // x = i*fontSize, y = value of drops[i]*fontSize
+                        ctx.fillText(text, i * window.matrixRain.fontSize, window.matrixRain.drops[i] * window.matrixRain.fontSize);
+
+                        // Sending the drop back to the top randomly after it has crossed the screen
+                        if(window.matrixRain.drops[i] * window.matrixRain.fontSize > h && Math.random() > 0.975) {
+                            window.matrixRain.drops[i] = 0;
+                        }
+
+                        // Incrementing Y coordinate
+                        window.matrixRain.drops[i]++;
+                    }
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
