@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -310,6 +312,131 @@
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
                 }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0d0d; --text-color: #fce300; --accent-color: #00f0ff; --secondary-color: #1a1a1a; --panel-bg: rgba(13, 13, 13, 0.85); --font-main: 'Rajdhani', sans-serif; --font-head: 'Rajdhani', sans-serif; }
+                    body { background: #0d0d0d; }
+                    .btn { background: transparent; color: #fce300; border: 2px solid #fce300; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; box-shadow: 4px 4px 0px rgba(0,240,255,0.7); }
+                    .btn:hover { background: #fce300; color: #0d0d0d; box-shadow: -4px -4px 0px rgba(0,240,255,0.7); transform: translate(2px, 2px); }
+                    .inp { background: #1a1a1a; border: 1px solid #00f0ff; color: #fce300; border-radius: 0; border-left: 4px solid #fce300; }
+                    .inp:focus { box-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+                    .glass-panel { border-right: 5px solid #00f0ff; border-bottom: 5px solid #fce300; border-radius: 0 !important; }
+                    h2 { text-shadow: 2px 2px 0px #ff003c; letter-spacing: 2px; }
+                `,
+                phrases: { title: 'NETRUNNER', sub: 'Jack In and Override Systems', submit1: 'EXECUTE DAEMON (Rank)', submit2: 'UPLOAD CONSTRUCT (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#0d0d0d';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.strokeStyle = 'rgba(0, 240, 255, 0.1)';
+                    ctx.lineWidth = 1;
+
+                    // Tech patterns
+                    for (let i = 0; i < 20; i++) {
+                        ctx.beginPath();
+                        let startX = Math.random() * w;
+                        let startY = Math.random() * h;
+                        ctx.moveTo(startX, startY);
+                        ctx.lineTo(startX + (Math.random() * 100 - 50), startY);
+                        ctx.lineTo(startX + (Math.random() * 100 - 50), startY + (Math.random() * 100 - 50));
+                        ctx.stroke();
+
+                        if (Math.random() > 0.8) {
+                            ctx.fillStyle = '#fce300';
+                            ctx.fillRect(startX, startY, 4, 4);
+                        }
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #001100; --panel-bg: rgba(0, 10, 0, 0.9); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: #000; color: #0f0; border: 1px solid #0f0; text-transform: uppercase; font-weight: bold; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 15px #0f0; }
+                    .inp { background: rgba(0, 20, 0, 0.5); border: 1px solid #005500; color: #0f0; }
+                    .inp:focus { border-color: #0f0; box-shadow: 0 0 10px rgba(0, 255, 0, 0.5); }
+                    .glass-panel { border: 1px solid #003300; }
+                `,
+                phrases: { title: 'ZION MAINFRAME', sub: 'Wake up, Neo...', submit1: 'BEND THE SPOON (Rank)', submit2: 'TAKE RED PILL (Show)' },
+                initExtra: () => {
+                    // Initialize matrix state on window
+                    window.matrixState = {
+                        chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%""\'#&_(),.;:?!\\|{}<>[]^~',
+                        drops: null,
+                        fontSize: 14
+                    };
+                },
+                renderBg: (ctx, w, h) => {
+                    if (!window.matrixState.drops || window.matrixState.drops.length !== Math.floor(w / window.matrixState.fontSize)) {
+                        let columns = Math.floor(w / window.matrixState.fontSize);
+                        window.matrixState.drops = [];
+                        for (let x = 0; x < columns; x++) window.matrixState.drops[x] = 1;
+                    }
+
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0F0';
+                    ctx.font = window.matrixState.fontSize + 'px monospace';
+
+                    for (let i = 0; i < window.matrixState.drops.length; i++) {
+                        let text = window.matrixState.chars.charAt(Math.floor(Math.random() * window.matrixState.chars.length));
+                        ctx.fillText(text, i * window.matrixState.fontSize, window.matrixState.drops[i] * window.matrixState.fontSize);
+
+                        if (window.matrixState.drops[i] * window.matrixState.fontSize > h && Math.random() > 0.975) {
+                            window.matrixState.drops[i] = 0;
+                        }
+                        window.matrixState.drops[i]++;
+                    }
+                }
+            },
+            {
+                id: 'ocean',
+                name: 'Mariana',
+                fonts: ['https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #001220; --text-color: #a0d8ef; --accent-color: #00a4e4; --secondary-color: #002240; --panel-bg: rgba(0, 20, 40, 0.75); --font-main: 'Quicksand', sans-serif; --font-head: 'Quicksand', sans-serif; }
+                    .btn { background: rgba(0, 164, 228, 0.2); color: #fff; border: 1px solid #00a4e4; border-radius: 20px; transition: all 0.3s ease; }
+                    .btn:hover { background: #00a4e4; color: #001220; box-shadow: 0 0 15px rgba(0, 164, 228, 0.8); }
+                    .inp { background: rgba(0, 34, 64, 0.6); border: 1px solid #005080; color: #fff; border-radius: 10px; }
+                    .inp:focus { border-color: #00a4e4; box-shadow: 0 0 10px rgba(0, 164, 228, 0.4); }
+                    .glass-panel { border-radius: 20px !important; border: 1px solid rgba(0, 164, 228, 0.2); backdrop-filter: blur(15px); }
+                `,
+                phrases: { title: 'AQUATIC BASE', sub: 'Deep Sea Communications Link', submit1: 'RELEASE KRAKEN (Rank)', submit2: 'SONAR PING (Show)' },
+                initExtra: () => {
+                    document.getElementById('particles-js').classList.remove('hidden');
+                    particlesJS('particles-js', {
+                        "particles": {
+                            "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                            "color": { "value": "#ffffff" },
+                            "shape": { "type": "circle" },
+                            "opacity": { "value": 0.3, "random": true, "anim": { "enable": true, "speed": 1, "opacity_min": 0.1, "sync": false } },
+                            "size": { "value": 5, "random": true, "anim": { "enable": true, "speed": 3, "size_min": 1, "sync": false } },
+                            "line_linked": { "enable": false },
+                            "move": { "enable": true, "speed": 2, "direction": "top", "random": true, "straight": false, "out_mode": "out", "bounce": false }
+                        },
+                        "interactivity": {
+                            "detect_on": "canvas",
+                            "events": { "onhover": { "enable": true, "mode": "bubble" }, "onclick": { "enable": true, "mode": "repulse" }, "resize": true },
+                            "modes": { "bubble": { "distance": 200, "size": 8, "duration": 2, "opacity": 0.8, "speed": 3 }, "repulse": { "distance": 200, "duration": 0.4 } }
+                        },
+                        "retina_detect": true
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    let grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#005080');
+                    grad.addColorStop(1, '#001220');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+                }
             }
         ];
 
@@ -328,7 +455,7 @@
                     
                     <div class="mb-10 text-center">
                         <h2 class="text-4xl md:text-5xl mb-2 font-bold" style="color: var(--accent-color)">${theme.name.toUpperCase()} MODE</h2>
-                        <p class="opacity-70 text-lg">${theme.phrases.sub}</p>
+                        <p class="opacity-70 text-lg"><span id="typed-sub"></span></p>
                     </div>
 
                     <div class="grid gap-6">
@@ -440,6 +567,30 @@
                 const el = document.getElementById('clock');
                 if(el) el.innerText = time;
             }, 1000);
+
+            // 6. Init Animations
+            new Typed('#typed-sub', {
+                strings: [currentTheme.phrases.sub],
+                typeSpeed: 50,
+                showCursor: true,
+                cursorChar: '_'
+            });
+
+            anime({
+                targets: '.container-box',
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutElastic(1, .8)'
+            });
+
+            anime({
+                targets: '.btn',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100, {start: 500}),
+                easing: 'easeOutQuad'
+            });
 
             console.log(`Loaded Theme: ${currentTheme.name}`);
         };
