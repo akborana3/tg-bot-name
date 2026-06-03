@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -309,6 +311,110 @@
                     }
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'Matrix Nexus',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #0f0; --secondary-color: #020; --panel-bg: rgba(0, 10, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: transparent; border: 1px solid #0f0; color: #0f0; font-weight: bold; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 15px #0f0; }
+                    .inp { background: rgba(0, 20, 0, 0.5); border: 1px solid #0f0; color: #0f0; }
+                    .inp:focus { box-shadow: 0 0 10px #0f0; outline: none; }
+                    .glass-panel { border: 1px solid #0f0; border-radius: 0; }
+                `,
+                phrases: { title: 'WAKE UP NEO...', sub: 'Follow the white rabbit.', submit1: 'SWALLOW RED PILL (Rank)', submit2: 'ENTER THE MATRIX (Show)' },
+                initExtra: () => {
+                    const el = document.querySelector('.glass-panel p');
+                    if(el) {
+                        el.innerHTML = '';
+                        new Typed(el, {
+                            strings: ['Follow the white rabbit.', 'The Matrix has you...', 'System failure...'],
+                            typeSpeed: 50,
+                            backSpeed: 25,
+                            loop: true
+                        });
+                    }
+                },
+                renderBg: (() => {
+                    let cols = [];
+                    return (ctx, w, h) => {
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.fillStyle = '#0f0';
+                        ctx.font = '15px monospace';
+
+                        const numCols = Math.floor(w / 15);
+                        if (cols.length !== numCols) {
+                            cols = Array(numCols).fill(0);
+                        }
+
+                        for (let i = 0; i < cols.length; i++) {
+                            const char = String.fromCharCode(0x30A0 + Math.random() * 96);
+                            ctx.fillText(char, i * 15, cols[i] * 15);
+
+                            if (cols[i] * 15 > h && Math.random() > 0.975) {
+                                cols[i] = 0;
+                            }
+                            cols[i]++;
+                        }
+                    };
+                })()
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Teko:wght@400;700&family=Rajdhani:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #0f0f16; --text-color: #fce205; --accent-color: #00f0ff; --secondary-color: #ff003c; --panel-bg: rgba(15, 15, 22, 0.9); --font-main: 'Rajdhani', sans-serif; --font-head: 'Teko', sans-serif; }
+                    body { background: repeating-linear-gradient(0deg, #0f0f16 0px, #0f0f16 2px, transparent 2px, transparent 4px), #1a1a24; }
+                    .glass-panel { border: 2px solid #ff003c; box-shadow: 10px 10px 0px rgba(0, 240, 255, 0.3); border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%); }
+                    h2 { font-size: 5rem !important; letter-spacing: 2px; text-transform: uppercase; color: #fce205; text-shadow: 2px 2px #ff003c, -2px -2px #00f0ff; }
+                    .btn { background: #fce205; color: #000; font-weight: bold; font-family: 'Teko', sans-serif; font-size: 1.5rem; text-transform: uppercase; border: 2px solid #ff003c; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+                    .btn:hover { background: #00f0ff; color: #000; border-color: #fce205; transform: translate(-2px, -2px); box-shadow: 5px 5px 0px #ff003c; }
+                    .inp { background: rgba(255, 0, 60, 0.1); border: 2px solid #00f0ff; color: #fce205; font-size: 1.2rem; }
+                    .inp:focus { outline: none; border-color: #fce205; background: rgba(0, 240, 255, 0.1); box-shadow: inset 0 0 10px #00f0ff; }
+                    label { color: #00f0ff; }
+                `,
+                phrases: { title: 'NETRUNNER OS', sub: 'Jack in, choom.', submit1: 'OVERRIDE ICE (Rank)', submit2: 'BROADCAST EDGERUNNER (Show)' },
+                initExtra: () => {
+                    anime({
+                        targets: '.glass-panel',
+                        translateY: [-50, 0],
+                        opacity: [0, 1],
+                        easing: 'easeOutExpo',
+                        duration: 1000
+                    });
+                    anime({
+                        targets: '.btn',
+                        translateX: [-20, 0],
+                        opacity: [0, 1],
+                        delay: anime.stagger(100, {start: 500}),
+                        easing: 'easeOutElastic(1, .8)'
+                    });
+                    anime({
+                        targets: '.inp',
+                        scaleX: [0.9, 1],
+                        opacity: [0, 1],
+                        delay: anime.stagger(100, {start: 300}),
+                        easing: 'easeOutExpo'
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    // Static glitch lines background
+                    ctx.fillStyle = '#0f0f16';
+                    ctx.fillRect(0,0,w,h);
+
+                    if(Math.random() > 0.9) {
+                        ctx.fillStyle = 'rgba(0, 240, 255, 0.3)';
+                        ctx.fillRect(0, Math.random() * h, w, Math.random() * 5 + 1);
+                    }
+                    if(Math.random() > 0.95) {
+                        ctx.fillStyle = 'rgba(255, 0, 60, 0.3)';
+                        ctx.fillRect(0, Math.random() * h, w, Math.random() * 10 + 2);
+                    }
                 }
             }
         ];
