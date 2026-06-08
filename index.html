@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- External Libraries -->
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 
@@ -77,6 +78,143 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Blinker:wght@400;800&family=Oxanium:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0221; --text-color: #fce205; --accent-color: #00f0ff; --secondary-color: #240046; --panel-bg: rgba(13, 2, 33, 0.9); --font-main: 'Oxanium', sans-serif; --font-head: 'Blinker', sans-serif; }
+                    .btn { background: #fce205; color: #0d0221; text-transform: uppercase; font-weight: 800; border: none; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); transition: all 0.2s; position: relative; }
+                    .btn::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border: 2px solid #00f0ff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); z-index: -1; transform: translate(4px, 4px); transition: all 0.2s; }
+                    .btn:hover { background: #00f0ff; transform: translate(2px, 2px); }
+                    .btn:hover::after { transform: translate(0, 0); }
+                    .inp { background: #1a0a3a; border: 1px solid #00f0ff; color: #fce205; box-shadow: 0 0 10px rgba(0, 240, 255, 0.2); }
+                    .inp:focus { border-color: #ff003c; box-shadow: 0 0 15px rgba(255, 0, 60, 0.4); }
+                    .glass-panel { border-left: 4px solid #fce205; border-right: 4px solid #00f0ff; }
+                `,
+                phrases: { title: 'WAKE UP, SAMURAI', sub: 'We have a bot to burn.', submit1: 'JACK IN (Rank)', submit2: 'BROADCAST (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#0d0221'; ctx.fillRect(0,0,w,h);
+                    ctx.strokeStyle = '#00f0ff';
+                    ctx.lineWidth = 1;
+
+                    // Rain effect
+                    const time = Date.now() / 50;
+                    for(let i=0; i<100; i++) {
+                        const x = (i * w/100) + (Math.sin(i*123) * 20);
+                        const y = (time * (10 + i%5) + (i*100)) % h;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - 5, y + 20);
+                        ctx.stroke();
+                    }
+
+                    // Glitch boxes
+                    if(Math.random() > 0.9) {
+                        ctx.fillStyle = Math.random() > 0.5 ? '#fce205' : '#ff003c';
+                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*100, Math.random()*10);
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #00ff41; --accent-color: #008f11; --secondary-color: #003b00; --panel-bg: rgba(0, 10, 0, 0.85); --font-main: 'Courier Prime', monospace; --font-head: 'Courier Prime', monospace; }
+                    .btn { background: #000; border: 1px solid #00ff41; color: #00ff41; text-transform: lowercase; font-weight: bold; }
+                    .btn:hover { background: #00ff41; color: #000; box-shadow: 0 0 15px #00ff41; }
+                    .inp { background: #000; border: none; border-bottom: 2px solid #008f11; color: #00ff41; }
+                    .inp:focus { border-bottom-color: #00ff41; box-shadow: 0 5px 5px -5px #00ff41; outline: none; }
+                    .glass-panel { border: 1px solid #003b00; box-shadow: 0 0 20px rgba(0, 255, 65, 0.1); }
+                    .hero-title { text-shadow: 0 0 5px #00ff41; }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'There is no spoon.', submit1: 'LOAD PROGRAM (Rank)', submit2: 'ENTER MATRIX (Show)' },
+                initExtra: () => {
+                    // Custom Matrix Rain initialization logic can go here if we want a separate canvas,
+                    // but we'll use the renderBg for simple matrix rain to keep it consistent.
+                },
+                renderBg: (ctx, w, h) => {
+                    // Slight fade for trails
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.fillRect(0,0,w,h);
+
+                    if (!window.matrixDrops) {
+                        const columns = Math.floor(w / 20);
+                        window.matrixDrops = [];
+                        for(let i = 0; i < columns; i++) window.matrixDrops[i] = Math.random() * -100;
+                    }
+
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '15px monospace';
+
+                    for(let i = 0; i < window.matrixDrops.length; i++) {
+                        const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        ctx.fillText(text, i*20, window.matrixDrops[i]*20);
+
+                        if(window.matrixDrops[i]*20 > h && Math.random() > 0.975)
+                            window.matrixDrops[i] = 0;
+
+                        window.matrixDrops[i]++;
+                    }
+                }
+            },
+            {
+                id: 'magic',
+                name: 'Arcane',
+                fonts: ['https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap'],
+                css: `
+                    :root { --bg-color: #0f0c29; --text-color: #e0c3fc; --accent-color: #8ec5fc; --secondary-color: #302b63; --panel-bg: rgba(20, 15, 45, 0.8); --font-main: 'Cormorant Garamond', serif; --font-head: 'Cinzel Decorative', cursive; }
+                    .btn { background: transparent; border: 1px solid #8ec5fc; color: #8ec5fc; border-radius: 50px; font-weight: bold; transition: all 0.3s ease; }
+                    .btn:hover { background: rgba(142, 197, 252, 0.2); box-shadow: 0 0 15px #8ec5fc, inset 0 0 10px #e0c3fc; transform: translateY(-2px); }
+                    .inp { background: rgba(48, 43, 99, 0.5); border: none; border-bottom: 1px solid #e0c3fc; color: #fff; font-style: italic; }
+                    .inp:focus { border-bottom-color: #8ec5fc; box-shadow: 0 10px 10px -10px #8ec5fc; outline: none; }
+                    .glass-panel { border-radius: 20px; box-shadow: 0 0 30px rgba(142, 197, 252, 0.1); backdrop-filter: blur(15px); }
+                `,
+                phrases: { title: 'THE GRIMOIRE', sub: 'Weave Your Identity Spells', submit1: 'CAST SPELL (Rank)', submit2: 'REVEAL ILLUSION (Show)' },
+                initExtra: () => {
+                    document.getElementById('particles-js').classList.remove('hidden');
+                    particlesJS('particles-js', {
+                        "particles": {
+                            "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                            "color": { "value": ["#8ec5fc", "#e0c3fc", "#ffffff"] },
+                            "shape": { "type": "circle" },
+                            "opacity": { "value": 0.5, "random": true, "anim": { "enable": true, "speed": 1, "opacity_min": 0.1, "sync": false } },
+                            "size": { "value": 3, "random": true, "anim": { "enable": true, "speed": 2, "size_min": 0.1, "sync": false } },
+                            "line_linked": { "enable": true, "distance": 150, "color": "#8ec5fc", "opacity": 0.4, "width": 1 },
+                            "move": { "enable": true, "speed": 1, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false, "attract": { "enable": false, "rotateX": 600, "rotateY": 1200 } }
+                        },
+                        "interactivity": {
+                            "detect_on": "canvas",
+                            "events": { "onhover": { "enable": true, "mode": "bubble" }, "onclick": { "enable": true, "mode": "push" }, "resize": true },
+                            "modes": {
+                                "bubble": { "distance": 200, "size": 6, "duration": 2, "opacity": 0.8, "speed": 3 },
+                                "push": { "particles_nb": 4 }
+                            }
+                        },
+                        "retina_detect": true
+                    });
+                },
+                cleanupExtra: () => {
+                    document.getElementById('particles-js').classList.add('hidden');
+                    if(window.pJSDom && window.pJSDom.length > 0) {
+                        window.pJSDom[0].pJS.fn.vendors.destroypJS();
+                        window.pJSDom = [];
+                    }
+                },
+                renderBg: (ctx, w, h) => {
+                    // Mystical gradient
+                    const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/1.5);
+                    grad.addColorStop(0, '#24243e');
+                    grad.addColorStop(0.5, '#302b63');
+                    grad.addColorStop(1, '#0f0c29');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0,0,w,h);
+
+                    // Let particles handle the foreground
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -328,7 +466,7 @@
                     
                     <div class="mb-10 text-center">
                         <h2 class="text-4xl md:text-5xl mb-2 font-bold" style="color: var(--accent-color)">${theme.name.toUpperCase()} MODE</h2>
-                        <p class="opacity-70 text-lg">${theme.phrases.sub}</p>
+                        <p class="opacity-70 text-lg"><span id="typed-sub"></span></p>
                     </div>
 
                     <div class="grid gap-6">
@@ -429,6 +567,19 @@
             if(currentTheme.initExtra) {
                 currentTheme.initExtra();
             }
+
+            // Init Typed.js for sub text
+            if (window.typedInstance) {
+                window.typedInstance.destroy();
+            }
+            window.typedInstance = new Typed('#typed-sub', {
+                strings: [currentTheme.phrases.sub, 'Initialize System...', 'Waiting for User Input...'],
+                typeSpeed: 50,
+                backSpeed: 30,
+                loop: true,
+                showCursor: true,
+                cursorChar: '|'
+            });
 
             // 5. Start Canvas Animation
             initCanvas();
