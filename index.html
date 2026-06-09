@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +79,124 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #0f0; --secondary-color: #003300; --panel-bg: rgba(0, 15, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: transparent; color: #0f0; border: 1px solid #0f0; text-transform: uppercase; box-shadow: 0 0 10px #0f0, inset 0 0 5px #0f0; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 20px #0f0, inset 0 0 10px #0f0; }
+                    .inp { background: rgba(0,20,0,0.5); border: 1px solid #0f0; color: #0f0; }
+                    .inp:focus { box-shadow: 0 0 15px rgba(0, 255, 0, 0.5); border-color: #fff; }
+                `,
+                phrases: { title: 'WAKE UP, NEO', sub: 'The Matrix has you...', submit1: 'ENTER THE CONSTRUCT (Rank)', submit2: 'BEND THE RULES (Show)' },
+                initExtra: () => {
+                    // Let's setup the falling code logic inside renderBg
+                    window.matrixCols = [];
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '15pt monospace';
+
+                    const cols = Math.floor(w / 15);
+                    if (!window.matrixCols || window.matrixCols.length !== cols) {
+                        window.matrixCols = Array(cols).fill(0);
+                    }
+
+                    for (let i = 0; i < cols; i++) {
+                        const char = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        ctx.fillText(char, i * 15, window.matrixCols[i] * 15);
+
+                        if (window.matrixCols[i] * 15 > h && Math.random() > 0.975) {
+                            window.matrixCols[i] = 0;
+                        }
+                        window.matrixCols[i]++;
+                    }
+                }
+            },
+            {
+                id: 'retro',
+                name: 'Arcade 8-Bit',
+                fonts: ['https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'],
+                css: `
+                    :root { --bg-color: #222; --text-color: #fff; --accent-color: #ffcc00; --secondary-color: #555; --panel-bg: rgba(0, 0, 0, 0.9); --font-main: 'Press Start 2P', cursive; --font-head: 'Press Start 2P', cursive; }
+                    body { font-size: 10px; }
+                    h2 { font-size: 1.5rem !important; color: #ffcc00; text-shadow: 2px 2px 0 #f00; }
+                    .glass-panel { border: 4px solid #fff; box-shadow: inset -4px -4px 0px rgba(255,255,255,0.5); border-radius: 0 !important; }
+                    .btn { background: #ff0000; color: #fff; border: 4px solid #fff; border-radius: 0; text-transform: uppercase; font-size: 8px; box-shadow: inset -2px -2px 0px rgba(0,0,0,0.5); }
+                    .btn:hover { background: #ffcc00; color: #000; border-color: #000; }
+                    .inp { background: #111; border: 4px solid #555; color: #fff; font-size: 12px; border-radius: 0; padding: 12px !important; }
+                    .inp:focus { border-color: #ffcc00; outline: none; }
+                    label { font-size: 8px !important; }
+                `,
+                phrases: { title: 'INSERT COIN', sub: 'Ready Player One', submit1: 'START GAME (Rank)', submit2: 'HIGH SCORE (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#222';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#333';
+                    const gridSize = 40;
+                    for(let x=0; x<w; x+=gridSize) {
+                        for(let y=0; y<h; y+=gridSize) {
+                            if((x/gridSize + y/gridSize) % 2 === 0) {
+                                ctx.fillRect(x, y, gridSize, gridSize);
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                id: 'kawaii',
+                name: 'Pastel Dream',
+                fonts: ['https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Quicksand:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #ffd1dc; --text-color: #ff7b9c; --accent-color: #ff9eb5; --secondary-color: #fff; --panel-bg: rgba(255, 255, 255, 0.85); --font-main: 'Nunito', sans-serif; --font-head: 'Quicksand', sans-serif; }
+                    body { background: linear-gradient(135deg, #ffd1dc 0%, #b5e8ea 100%); background-attachment: fixed; }
+                    .glass-panel { border-radius: 30px !important; box-shadow: 0 10px 30px rgba(255, 123, 156, 0.2); border: 2px solid #fff; }
+                    h2 { color: #ff7b9c; font-weight: 900; letter-spacing: 1px; }
+                    .btn { background: #ff9eb5; color: #fff; border-radius: 20px; font-weight: bold; border: none; box-shadow: 0 5px 15px rgba(255, 158, 181, 0.4); }
+                    .btn:hover { background: #ff7b9c; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 123, 156, 0.5); }
+                    .inp { background: #fff; border: 2px solid #ffd1dc; color: #ff7b9c; border-radius: 15px; }
+                    .inp:focus { border-color: #ff9eb5; outline: none; box-shadow: 0 0 0 3px rgba(255, 158, 181, 0.2); }
+                `,
+                phrases: { title: '🌸 CUTE BOT 🌸', sub: 'Let\'s make it adorable!', submit1: 'MAKE IT CUTE! (Rank)', submit2: 'SPARKLES! (Show)' },
+                initExtra: () => {
+                    window.bubbles = Array.from({length: 30}, () => ({
+                        x: Math.random() * window.innerWidth,
+                        y: Math.random() * window.innerHeight,
+                        r: Math.random() * 20 + 5,
+                        dx: (Math.random() - 0.5) * 1,
+                        dy: (Math.random() - 0.5) * 1,
+                        color: ['#ffd1dc', '#b5e8ea', '#fff', '#ff9eb5'][Math.floor(Math.random()*4)]
+                    }));
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.clearRect(0,0,w,h);
+
+                    if(window.bubbles) {
+                        window.bubbles.forEach(b => {
+                            ctx.beginPath();
+                            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                            ctx.fillStyle = b.color;
+                            ctx.globalAlpha = 0.6;
+                            ctx.fill();
+                            ctx.globalAlpha = 1.0;
+
+                            b.x += b.dx;
+                            b.y += b.dy;
+
+                            if(b.x < -b.r) b.x = w + b.r;
+                            if(b.x > w + b.r) b.x = -b.r;
+                            if(b.y < -b.r) b.y = h + b.r;
+                            if(b.y > h + b.r) b.y = -b.r;
+                        });
+                    }
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -328,7 +448,7 @@
                     
                     <div class="mb-10 text-center">
                         <h2 class="text-4xl md:text-5xl mb-2 font-bold" style="color: var(--accent-color)">${theme.name.toUpperCase()} MODE</h2>
-                        <p class="opacity-70 text-lg">${theme.phrases.sub}</p>
+                        <p class="opacity-70 text-lg"><span id="typed-subtitle"></span></p>
                     </div>
 
                     <div class="grid gap-6">
@@ -442,6 +562,24 @@
             }, 1000);
 
             console.log(`Loaded Theme: ${currentTheme.name}`);
+
+            // Initialize Typed.js for subtitle
+            new Typed('#typed-subtitle', {
+                strings: [currentTheme.phrases.sub],
+                typeSpeed: 40,
+                backSpeed: 0,
+                showCursor: true,
+                cursorChar: '|'
+            });
+
+            // 6. UI Animations
+            anime({
+                targets: '.container-box',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutExpo'
+            });
         };
 
         function setMode(mode) {
