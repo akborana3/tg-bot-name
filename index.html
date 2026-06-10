@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +79,115 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff41; --secondary-color: #003b00; --panel-bg: rgba(0, 10, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: transparent; color: #00ff41; border: 1px solid #00ff41; box-shadow: 0 0 5px rgba(0,255,65,0.5); }
+                    .btn:hover { background: #00ff41; color: #000; box-shadow: 0 0 15px rgba(0,255,65,0.8); }
+                    .inp { background: #001100; border: 1px solid #00ff41; color: #00ff41; }
+                    .glass-panel { border: 1px solid #00ff41; }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'Wake up, Neo...', submit1: 'BLUE PILL (Rank)', submit2: 'RED PILL (Show)' },
+                initExtra: () => {
+                    const subEl = document.querySelector('.glass-panel p');
+                    if (subEl) {
+                        subEl.innerHTML = '<span id="typed-sub"></span>';
+                        new Typed('#typed-sub', {
+                            strings: ['Wake up, Neo...', 'The Matrix has you...', 'Follow the white rabbit.', 'Knock, knock, Neo.'],
+                            typeSpeed: 50,
+                            backSpeed: 30,
+                            backDelay: 2000,
+                            loop: true,
+                            showCursor: true,
+                            cursorChar: '_'
+                        });
+                    }
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#0F0';
+                    ctx.font = '15px monospace';
+
+                    if (!window.matrixDrops) {
+                        window.matrixDrops = Array(Math.floor(w/15)).fill(1);
+                    }
+                    if (window.matrixDrops.length !== Math.floor(w/15)) {
+                        window.matrixDrops = Array(Math.floor(w/15)).fill(1);
+                    }
+
+                    for(let i=0; i<window.matrixDrops.length; i++) {
+                        const text = String.fromCharCode(Math.random() * 128);
+                        ctx.fillText(text, i*15, window.matrixDrops[i]*15);
+
+                        if(window.matrixDrops[i]*15 > h && Math.random() > 0.975)
+                            window.matrixDrops[i] = 0;
+
+                        window.matrixDrops[i]++;
+                    }
+                }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Teko:wght@400;600&display=swap'],
+                css: `
+                    :root { --bg-color: #fcee0a; --text-color: #000; --accent-color: #00f0ff; --secondary-color: #ff003c; --panel-bg: rgba(0, 0, 0, 0.85); --font-main: 'Rajdhani', sans-serif; --font-head: 'Teko', sans-serif; }
+                    body { background: #fcee0a; }
+                    .glass-panel { background: rgba(20, 20, 20, 0.95); color: #fff; border-right: 4px solid #ff003c; border-bottom: 4px solid #00f0ff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%); }
+                    h2 { color: #fcee0a !important; text-transform: uppercase; font-size: 5rem !important; letter-spacing: 2px; }
+                    .btn { background: #ff003c; color: #fff; text-transform: uppercase; border: none; font-weight: bold; position: relative; font-family: 'Teko'; font-size: 1.5rem; letter-spacing: 1px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+                    .btn:hover { background: #00f0ff; color: #000; }
+                    .inp { background: #000; border: 1px solid #00f0ff; color: #fcee0a; }
+                    .inp:focus { border-color: #ff003c; box-shadow: 0 0 10px rgba(255, 0, 60, 0.5); }
+                    #clock { color: #000; font-weight: bold; background: #00f0ff; padding: 2px 10px; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Jack In. Override. Burn.', submit1: 'EXECUTE DAEMON (Rank)', submit2: 'SPOOF IDENTITY (Show)' },
+                initExtra: () => {
+                    anime({
+                        targets: '.container-box',
+                        translateX: [
+                            { value: -5, duration: 50, delay: 2000 },
+                            { value: 5, duration: 50 },
+                            { value: -2, duration: 50 },
+                            { value: 2, duration: 50 },
+                            { value: 0, duration: 50 }
+                        ],
+                        easing: 'easeInOutSine',
+                        loop: true
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#fcee0a';
+                    ctx.fillRect(0,0,w,h);
+
+                    // Tech patterns
+                    ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+                    ctx.lineWidth = 1;
+
+                    for(let i=0; i<w; i+=40) {
+                        ctx.beginPath();
+                        ctx.moveTo(i, 0);
+                        ctx.lineTo(i, h);
+                        ctx.stroke();
+                    }
+                    for(let i=0; i<h; i+=40) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, i);
+                        ctx.lineTo(w, i);
+                        ctx.stroke();
+                    }
+
+                    // Random red/cyan blocks
+                    if(Math.random() > 0.9) {
+                        ctx.fillStyle = (Math.random() > 0.5) ? 'rgba(255, 0, 60, 0.5)' : 'rgba(0, 240, 255, 0.5)';
+                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*100, Math.random()*20);
+                    }
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -459,6 +570,7 @@
             document.getElementById('input-label').innerText = apiMap[mode].label;
 
             // Toggle Input vs File manually to preserve your layout bounds
+            // Display file input for Profile Picture update feature
             if(mode === 'photo') {
                 document.getElementById('mainInput').style.display = 'none';
                 document.getElementById('imageFile').style.display = 'block';
