@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -243,6 +245,95 @@
                 }
             },
             {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Rajdhani:wght@400;600&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0d0d; --text-color: #fce205; --accent-color: #ff003c; --secondary-color: #00f0ff; --panel-bg: rgba(13, 13, 13, 0.85); --font-main: 'Rajdhani', sans-serif; --font-head: 'Orbitron', sans-serif; }
+                    body { background: linear-gradient(45deg, #0d0d0d 25%, #1a1a1a 25%, #1a1a1a 50%, #0d0d0d 50%, #0d0d0d 75%, #1a1a1a 75%, #1a1a1a 100%); background-size: 40px 40px; }
+                    .glass-panel { border: 2px solid var(--accent-color); box-shadow: 8px 8px 0px rgba(0, 240, 255, 0.5); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%); }
+                    .btn { background: var(--text-color); color: #000; border: none; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); font-weight: bold; text-transform: uppercase; }
+                    .btn:hover { background: var(--accent-color); color: #fff; box-shadow: 0 0 15px var(--accent-color); }
+                    .inp { background: #1a1a1a; border: 1px solid var(--secondary-color); color: var(--text-color); font-family: 'Rajdhani'; }
+                    .inp:focus { border-color: var(--accent-color); outline: none; box-shadow: 0 0 10px var(--accent-color); }
+                `,
+                phrases: { title: 'WAKE UP SAMURAI', sub: 'We have a bot to config', submit1: 'JACK IN (Rank)', submit2: 'NETRUN (Show)' },
+                initExtra: () => {
+                    setTimeout(() => {
+                        new Typed('#subtitle-text', {
+                            strings: ['We have a bot to config', 'Connecting to the subnet...', 'Bypassing ICE...'],
+                            typeSpeed: 40,
+                            backSpeed: 20,
+                            loop: true
+                        });
+                    }, 500);
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // Slight trail
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#00f0ff';
+                    for(let i = 0; i < 20; i++) {
+                        let x = Math.random() * w;
+                        let y = Math.random() * h;
+                        let length = Math.random() * 50 + 10;
+                        ctx.fillRect(x, y, length, 2);
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #00ff41; --accent-color: #00ff41; --secondary-color: #008f11; --panel-bg: rgba(0, 10, 0, 0.8); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .glass-panel { border: 1px solid var(--secondary-color); box-shadow: 0 0 20px rgba(0, 255, 65, 0.2); }
+                    .btn { background: #000; border: 1px solid var(--text-color); color: var(--text-color); }
+                    .btn:hover { background: var(--text-color); color: #000; box-shadow: 0 0 15px var(--text-color); }
+                    .inp { background: #001100; border: 1px solid var(--secondary-color); color: var(--text-color); }
+                    .inp:focus { outline: none; border-color: var(--text-color); box-shadow: 0 0 10px rgba(0, 255, 65, 0.5); }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'There is no spoon.', submit1: 'TAKE RED PILL (Rank)', submit2: 'ENTER MATRIX (Show)' },
+                initExtra: () => {
+                    setTimeout(() => {
+                        new Typed('#subtitle-text', {
+                            strings: ['There is no spoon.', 'Follow the white rabbit.', 'Wake up, Neo...'],
+                            typeSpeed: 50,
+                            backSpeed: 30,
+                            loop: true
+                        });
+                    }, 500);
+                },
+                renderBg: (ctx, w, h) => {
+                    if (!ctx.matrixData) {
+                        ctx.matrixData = {
+                            chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%"\'#&_(),.;:?!\\|{}<>[]^~',
+                            fontSize: 16,
+                            columns: Math.floor(w / 16),
+                            drops: []
+                        };
+                        for(let x = 0; x < ctx.matrixData.columns; x++) {
+                            ctx.matrixData.drops[x] = 1;
+                        }
+                    }
+
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0F0';
+                    ctx.font = ctx.matrixData.fontSize + 'px monospace';
+
+                    for(let i = 0; i < ctx.matrixData.drops.length; i++) {
+                        let text = ctx.matrixData.chars.charAt(Math.floor(Math.random() * ctx.matrixData.chars.length));
+                        ctx.fillText(text, i * ctx.matrixData.fontSize, ctx.matrixData.drops[i] * ctx.matrixData.fontSize);
+
+                        if(ctx.matrixData.drops[i] * ctx.matrixData.fontSize > h && Math.random() > 0.975) {
+                            ctx.matrixData.drops[i] = 0;
+                        }
+                        ctx.matrixData.drops[i]++;
+                    }
+                }
+            },
+            {
                 id: 'synthwave',
                 name: 'Outrun 1984',
                 fonts: ['https://fonts.googleapis.com/css2?family=Mr+Dafoe&family=Montserrat:wght@300;700&display=swap'],
@@ -328,7 +419,7 @@
                     
                     <div class="mb-10 text-center">
                         <h2 class="text-4xl md:text-5xl mb-2 font-bold" style="color: var(--accent-color)">${theme.name.toUpperCase()} MODE</h2>
-                        <p class="opacity-70 text-lg">${theme.phrases.sub}</p>
+                        <p class="opacity-70 text-lg" id="subtitle-text">${theme.phrases.sub}</p>
                     </div>
 
                     <div class="grid gap-6">
@@ -433,13 +524,32 @@
             // 5. Start Canvas Animation
             initCanvas();
 
-            // 5. Start Clock
+            // 6. Start Clock
             setInterval(() => {
                 const now = new Date();
                 const time = now.toLocaleTimeString();
                 const el = document.getElementById('clock');
                 if(el) el.innerText = time;
             }, 1000);
+
+            // 7. Initial UI Animations (Anime.js)
+            if (typeof anime !== 'undefined') {
+                anime({
+                    targets: '.glass-panel',
+                    translateY: [-50, 0],
+                    opacity: [0, 1],
+                    duration: 1200,
+                    easing: 'easeOutExpo'
+                });
+
+                anime({
+                    targets: '.btn',
+                    scale: [0.9, 1],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100, {start: 500}),
+                    easing: 'easeOutElastic(1, .8)'
+                });
+            }
 
             console.log(`Loaded Theme: ${currentTheme.name}`);
         };
