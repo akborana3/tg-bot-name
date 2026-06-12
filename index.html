@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +79,112 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #fff; --secondary-color: #003300; --panel-bg: rgba(0,20,0,0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: #000; color: #0f0; border: 1px solid #0f0; box-shadow: 0 0 10px rgba(0,255,0,0.5); text-transform: uppercase; letter-spacing: 2px; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 20px rgba(0,255,0,0.8); }
+                    .inp { background: rgba(0,20,0,0.5); border: 1px solid #0f0; color: #0f0; }
+                    .inp:focus { outline: none; box-shadow: 0 0 10px rgba(0,255,0,0.5); }
+                    .glass-panel { border: 1px solid rgba(0,255,0,0.3); backdrop-filter: blur(5px); }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'Follow the white rabbit...', submit1: 'TAKE RED PILL (Rank)', submit2: 'ENTER MATRIX (Show)' },
+                initExtra: () => {
+                    const canvas = document.getElementById('bgCanvas');
+                    window.matrixCols = Math.floor(window.innerWidth / 20) + 1;
+                    window.matrixYPos = Array(window.matrixCols).fill(0);
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '15px monospace';
+                    if(!window.matrixYPos || window.matrixYPos.length !== Math.floor(w / 20) + 1) {
+                        window.matrixCols = Math.floor(w / 20) + 1;
+                        window.matrixYPos = Array(window.matrixCols).fill(0);
+                    }
+                    window.matrixYPos.forEach((y, index) => {
+                        const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        const x = index * 20;
+                        ctx.fillText(text, x, y);
+                        if(y > 100 + Math.random() * 10000) {
+                            window.matrixYPos[index] = 0;
+                        } else {
+                            window.matrixYPos[index] = y + 20;
+                        }
+                    });
+                }
+            },
+            {
+                id: 'typewriter',
+                name: 'Terminal',
+                fonts: ['https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap'],
+                css: `
+                    :root { --bg-color: #f4f4f4; --text-color: #333; --accent-color: #000; --secondary-color: #ddd; --panel-bg: #fff; --font-main: 'Courier Prime', monospace; --font-head: 'Courier Prime', monospace; }
+                    .btn { background: #fff; color: #333; border: 2px solid #333; box-shadow: 4px 4px 0px #ccc; transition: all 0.2s; }
+                    .btn:hover { background: #333; color: #fff; box-shadow: 2px 2px 0px #999; transform: translate(2px, 2px); }
+                    .inp { background: #fafafa; border: 1px solid #ccc; color: #333; }
+                    .glass-panel { border: 2px solid #333; box-shadow: 10px 10px 0px #ccc; border-radius: 0; backdrop-filter: none; }
+                `,
+                phrases: { title: 'CLI.INTERFACE', sub: 'Awaiting user input...', submit1: 'EXECUTE RANK', submit2: 'EXECUTE SHOW' },
+                initExtra: () => {
+                    document.getElementById('theme-title').innerHTML = '';
+                    new Typed('#theme-title', {
+                        strings: ['INITIALIZING...', 'ESTABLISHING CONNECTION...', 'CLI.INTERFACE_READY'],
+                        typeSpeed: 50,
+                        backSpeed: 30,
+                        showCursor: true,
+                        cursorChar: '█'
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#f4f4f4';
+                    ctx.fillRect(0, 0, w, h);
+                }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Oxanium:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #fce300; --text-color: #00f0ff; --accent-color: #ff003c; --secondary-color: #050a0e; --panel-bg: rgba(5,10,14,0.9); --font-main: 'Oxanium', sans-serif; --font-head: 'Oxanium', sans-serif; }
+                    body { background: var(--bg-color); color: var(--text-color); }
+                    .btn { background: #00f0ff; color: #050a0e; border: 2px solid #ff003c; box-shadow: 4px 4px 0px #ff003c; font-weight: bold; text-transform: uppercase; }
+                    .btn:hover { background: #ff003c; color: #00f0ff; border-color: #00f0ff; box-shadow: 4px 4px 0px #00f0ff; }
+                    .inp { background: #050a0e; border: 1px solid #00f0ff; color: #fce300; }
+                    .glass-panel { border: 2px solid #00f0ff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%); }
+                    .cyber-grid { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; display: flex; flex-wrap: wrap; overflow: hidden; }
+                    .cyber-grid div { width: 50px; height: 50px; border: 1px solid rgba(0, 240, 255, 0.1); }
+                `,
+                phrases: { title: 'WAKE UP SAMURAI', sub: 'We have a bot to config', submit1: 'UPLOAD CONSTRUCT (Rank)', submit2: 'JACK IN (Show)' },
+                initExtra: () => {
+                    const grid = document.createElement('div');
+                    grid.className = 'cyber-grid';
+                    grid.id = 'cyber-grid';
+                    const cols = Math.ceil(window.innerWidth / 50);
+                    const rows = Math.ceil(window.innerHeight / 50);
+                    for(let i = 0; i < cols * rows; i++) {
+                        const cell = document.createElement('div');
+                        grid.appendChild(cell);
+                    }
+                    document.body.insertBefore(grid, document.body.firstChild);
+
+                    anime({
+                        targets: '.cyber-grid div',
+                        backgroundColor: ['rgba(0,240,255,0)', 'rgba(0,240,255,0.2)'],
+                        delay: anime.stagger(50, {grid: [cols, rows], from: 'center'}),
+                        loop: true,
+                        direction: 'alternate',
+                        easing: 'easeInOutQuad'
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.clearRect(0, 0, w, h);
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -319,7 +427,7 @@
         function getLayout(theme) {
             return `
             <nav class="w-full p-6 flex justify-between items-center z-50">
-                <div class="text-2xl font-bold tracking-widest ${theme.id === 'broken' ? 'glitch-active' : ''} ${theme.id === 'boys' ? 'hero-title' : ''}">${theme.phrases.title}</div>
+                <div id="theme-title" class="text-2xl font-bold tracking-widest ${theme.id === 'broken' ? 'glitch-active' : ''} ${theme.id === 'boys' ? 'hero-title' : ''}">${theme.phrases.title}</div>
                 <div class="text-xs md:text-sm opacity-70 font-mono" id="clock">00:00:00</div>
             </nav>
 
@@ -409,7 +517,7 @@
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
             about: { endpoint: 'setMyShortDescription', param: 'short_description', label: 'ABOUT (Bio)' },
-            photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
+            photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO (Upload File)' } // Updated label for clarity
         };
 
         window.onload = function() {
@@ -490,18 +598,28 @@
             try {
                 let res;
 
+                // Handle Photo Upload (FormData) vs Text Update (JSON)
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    const fileInput = document.getElementById('imageFile');
+                    const file = fileInput.files[0];
                     
                     if (!file) {
-                        log('ERROR: Image file is required.', true);
+                        log('ERROR: Please select an image file first.', true);
+                        Swal.fire({
+                            title: 'Missing File',
+                            text: 'You must choose a profile photo to upload.',
+                            icon: 'warning',
+                            background: 'var(--panel-bg)',
+                            color: 'var(--text-color)'
+                        });
                         return;
                     }
 
+                    // Telegram API requires multipart/form-data for files
                     const formData = new FormData();
                     formData.append('photo', file);
 
+                    log('Uploading photo to Telegram...');
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
                         body: formData
