@@ -10,6 +10,10 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +81,128 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #003300; --panel-bg: rgba(0, 20, 0, 0.85); --font-main: 'Courier Prime', monospace; --font-head: 'Courier Prime', monospace; }
+                    .btn { background: #000; border: 2px solid #0f0; color: #0f0; text-transform: uppercase; font-weight: bold; box-shadow: 0 0 5px #0f0; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 15px #0f0; }
+                    .inp { background: #001a00; border: 1px solid #0f0; color: #0f0; box-shadow: inset 0 0 5px rgba(0, 255, 0, 0.3); }
+                    .inp:focus { outline: none; border-color: #00ff00; box-shadow: 0 0 10px rgba(0,255,0,0.5), inset 0 0 5px rgba(0,255,0,0.5); }
+                    .glass-panel { border: 1px solid #0f0; }
+                `,
+                phrases: { title: 'WAKE UP, NEO...', sub: 'The Matrix Has You.', submit1: 'ENTER THE MATRIX (Rank)', submit2: 'HACK THE SYSTEM (Show)' },
+                renderBg: (ctx, w, h) => {
+                    if (!ctx.matrixCols) {
+                        ctx.matrixCols = Math.floor(w / 20) + 1;
+                        ctx.ypos = Array(ctx.matrixCols).fill(0);
+                    }
+                    ctx.fillStyle = '#0001';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '15pt monospace';
+                    ctx.ypos.forEach((y, ind) => {
+                        const text = String.fromCharCode(Math.random() * 128);
+                        const x = ind * 20;
+                        ctx.fillText(text, x, y);
+                        if (y > 100 + Math.random() * 10000) ctx.ypos[ind] = 0;
+                        else ctx.ypos[ind] = y + 20;
+                    });
+                }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Teko:wght@400;600&family=Rajdhani:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #fce300; --text-color: #000; --accent-color: #00f0ff; --secondary-color: #ff003c; --panel-bg: rgba(252, 227, 0, 0.95); --font-main: 'Rajdhani', sans-serif; --font-head: 'Teko', sans-serif; }
+                    .btn { background: #000; color: #00f0ff; border: 2px solid #00f0ff; position: relative; text-transform: uppercase; font-family: 'Teko'; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 4px 4px 0px #ff003c; }
+                    .btn:hover { background: #00f0ff; color: #000; box-shadow: 4px 4px 0px #000; top: 2px; left: 2px; }
+                    .inp { background: #000; border: 2px solid #ff003c; color: #fce300; }
+                    .inp:focus { outline: none; border-color: #00f0ff; }
+                    .glass-panel { border: 4px solid #000; box-shadow: 10px 10px 0px #ff003c; border-radius: 0; }
+                    h2 { font-size: 5rem !important; line-height: 1; text-transform: uppercase; color: #000 !important; text-shadow: 3px 3px 0px #00f0ff; }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Jack In. Override. Burn Corpo Shit.', submit1: 'UPLOAD DAEMON (Rank)', submit2: 'BREACH PROTOCOL (Show)' },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#fce300';
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Cyberpunk grid/lines
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 1;
+                    for(let i=0; i<w; i+=50) {
+                        ctx.beginPath();
+                        ctx.moveTo(i, 0);
+                        ctx.lineTo(i, h);
+                        ctx.stroke();
+                    }
+                    for(let i=0; i<h; i+=50) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, i);
+                        ctx.lineTo(w, i);
+                        ctx.stroke();
+                    }
+
+                    // Glitch blocks
+                    if (Math.random() > 0.8) {
+                        ctx.fillStyle = '#ff003c';
+                        ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 200, Math.random() * 20);
+                    }
+                    if (Math.random() > 0.8) {
+                        ctx.fillStyle = '#00f0ff';
+                        ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 100, Math.random() * 50);
+                    }
+                }
+            },
+            {
+                id: 'lofi',
+                name: 'Chill Vibes',
+                fonts: ['https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Nunito:wght@300;400;600&display=swap'],
+                css: `
+                    :root { --bg-color: #f7a8b8; --text-color: #4a4e69; --accent-color: #f2e9e4; --secondary-color: #c9ada7; --panel-bg: rgba(255, 255, 255, 0.7); --font-main: 'Nunito', sans-serif; --font-head: 'Caveat', cursive; }
+                    body { background: linear-gradient(135deg, #f7a8b8 0%, #90e0ef 100%); }
+                    .btn { background: #f2e9e4; color: #4a4e69; border-radius: 20px; font-weight: 600; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+                    .btn:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+                    .inp { background: rgba(255,255,255,0.9); border: 2px solid #c9ada7; color: #4a4e69; border-radius: 12px; }
+                    .inp:focus { outline: none; border-color: #f7a8b8; box-shadow: 0 0 0 3px rgba(247, 168, 184, 0.3); }
+                    .glass-panel { border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.5); }
+                    h2 { font-size: 4rem !important; color: #4a4e69 !important; }
+                `,
+                phrases: { title: 'Study Corner', sub: 'Relax, take a sip, and update your bot.', submit1: 'Soft Save (Rank)', submit2: 'Gentle Broadcast (Show)' },
+                renderBg: (ctx, w, h) => {
+                    // Soft gradient is handled by CSS, we can add some slow drifting clouds or dust here
+                    ctx.clearRect(0,0,w,h);
+
+                    if(!ctx.dust) {
+                        ctx.dust = [];
+                        for(let i=0; i<50; i++) {
+                            ctx.dust.push({
+                                x: Math.random() * w,
+                                y: Math.random() * h,
+                                r: Math.random() * 3 + 1,
+                                vx: (Math.random() - 0.5) * 0.5,
+                                vy: (Math.random() - 0.5) * 0.5
+                            });
+                        }
+                    }
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                    ctx.dust.forEach(p => {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if(p.x < 0) p.x = w;
+                        if(p.x > w) p.x = 0;
+                        if(p.y < 0) p.y = h;
+                        if(p.y > h) p.y = 0;
+                    });
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -319,16 +445,16 @@
         function getLayout(theme) {
             return `
             <nav class="w-full p-6 flex justify-between items-center z-50">
-                <div class="text-2xl font-bold tracking-widest ${theme.id === 'broken' ? 'glitch-active' : ''} ${theme.id === 'boys' ? 'hero-title' : ''}">${theme.phrases.title}</div>
+                <div class="text-2xl font-bold tracking-widest ${theme.id === 'broken' ? 'glitch-active' : ''} ${theme.id === 'boys' ? 'hero-title' : ''}" id="typed-title"></div>
                 <div class="text-xs md:text-sm opacity-70 font-mono" id="clock">00:00:00</div>
             </nav>
 
             <main class="flex-grow flex items-center justify-center p-4">
-                <div class="glass-panel w-full max-w-3xl p-8 md:p-12 rounded-xl relative overflow-hidden container-box">
+                <div class="glass-panel w-full max-w-3xl p-8 md:p-12 rounded-xl relative overflow-hidden container-box" id="main-container">
                     
                     <div class="mb-10 text-center">
                         <h2 class="text-4xl md:text-5xl mb-2 font-bold" style="color: var(--accent-color)">${theme.name.toUpperCase()} MODE</h2>
-                        <p class="opacity-70 text-lg">${theme.phrases.sub}</p>
+                        <p class="opacity-70 text-lg" id="typed-sub"></p>
                     </div>
 
                     <div class="grid gap-6">
@@ -347,7 +473,12 @@
                         <div class="relative">
                             <label class="block text-xs uppercase tracking-widest mb-1 opacity-50" id="input-label">NEW NAME</label>
                             <textarea id="mainInput" rows="3" class="inp w-full p-4 rounded text-xl" placeholder="Enter new value..."></textarea>
-                            <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;">
+                            <div id="imageUploadContainer" style="display: none; width: 100%;">
+                                <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl mb-4" onchange="previewImage(event)">
+                                <div class="w-full flex justify-center items-center">
+                                    <img id="imagePreview" src="#" alt="Image Preview" style="display: none; max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid var(--accent-color); object-fit: cover; margin-top: 10px;">
+                                </div>
+                            </div>
                         </div>
 
                         <div class="relative group mt-2">
@@ -433,7 +564,10 @@
             // 5. Start Canvas Animation
             initCanvas();
 
-            // 5. Start Clock
+            // 6. Init external libraries
+            initExternalLibs();
+
+            // 7. Start Clock
             setInterval(() => {
                 const now = new Date();
                 const time = now.toLocaleTimeString();
@@ -443,6 +577,78 @@
 
             console.log(`Loaded Theme: ${currentTheme.name}`);
         };
+
+        function initExternalLibs() {
+            // Anime.js Entrance Animation
+            anime({
+                targets: '#main-container',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                duration: 1200,
+                easing: 'easeOutElastic(1, .8)'
+            });
+
+            // Typed.js Effects
+            new Typed('#typed-title', {
+                strings: [currentTheme.phrases.title],
+                typeSpeed: 50,
+                showCursor: false
+            });
+
+            new Typed('#typed-sub', {
+                strings: [currentTheme.phrases.sub],
+                typeSpeed: 30,
+                startDelay: 500,
+                showCursor: true,
+                cursorChar: '_'
+            });
+
+            // Toastify Welcome
+            Toastify({
+                text: "Welcome to " + currentTheme.name + " Mode",
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                style: {
+                    background: "var(--accent-color)",
+                    color: "var(--bg-color)",
+                    borderRadius: "8px",
+                    fontWeight: "bold"
+                }
+            }).showToast();
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('imagePreview');
+
+            if (file) {
+                // Check file size (e.g., limit to 5MB)
+                const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+                if (file.size > maxSize) {
+                    Swal.fire({
+                        title: 'File too large!',
+                        text: 'Please select an image smaller than 5MB.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK',
+                        background: 'var(--panel-bg)',
+                        color: 'var(--text-color)'
+                    });
+                    event.target.value = ''; // Reset input
+                    preview.style.display = 'none';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
 
         function setMode(mode) {
             editMode = mode;
@@ -461,10 +667,10 @@
             // Toggle Input vs File manually to preserve your layout bounds
             if(mode === 'photo') {
                 document.getElementById('mainInput').style.display = 'none';
-                document.getElementById('imageFile').style.display = 'block';
+                document.getElementById('imageUploadContainer').style.display = 'block';
             } else {
                 document.getElementById('mainInput').style.display = 'block';
-                document.getElementById('imageFile').style.display = 'none';
+                document.getElementById('imageUploadContainer').style.display = 'none';
             }
         }
 
@@ -496,6 +702,21 @@
                     
                     if (!file) {
                         log('ERROR: Image file is required.', true);
+                        Swal.fire({
+                            title: 'Warning!',
+                            text: 'Please select an image file first.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK',
+                            background: 'var(--panel-bg)',
+                            color: 'var(--text-color)'
+                        });
+                        return;
+                    }
+
+                    // Enforce size validation just in case
+                    const maxSize = 5 * 1024 * 1024;
+                    if (file.size > maxSize) {
+                        log('ERROR: File exceeds 5MB limit.', true);
                         return;
                     }
 
