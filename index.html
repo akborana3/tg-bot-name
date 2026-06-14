@@ -10,6 +10,9 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +80,76 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'ocean',
+                name: 'Deep Blue',
+                fonts: ['https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@300;600&display=swap'],
+                css: `
+                    :root { --bg-color: #001220; --text-color: #e0f7fa; --accent-color: #00bcd4; --secondary-color: #00334e; --panel-bg: rgba(0, 30, 60, 0.7); --font-main: 'Poppins', sans-serif; --font-head: 'Righteous', cursive; }
+                    .btn { background: #00838f; color: #fff; border-radius: 8px; transition: all 0.3s ease; border: 1px solid #00bcd4; }
+                    .btn:hover { background: #00bcd4; color: #001220; box-shadow: 0 0 15px #00bcd4; }
+                    .inp { background: rgba(0, 18, 32, 0.8); border: 1px solid #00bcd4; color: #e0f7fa; border-radius: 8px; }
+                    .glass-panel { border: 1px solid rgba(0, 188, 212, 0.3); backdrop-filter: blur(12px); border-radius: 16px; }
+                `,
+                phrases: { title: 'ATLANTIS SECURE', sub: 'Submerge Your Identity', submit1: 'DIVE DEEP (Rank)', submit2: 'SONAR PING (Show)' },
+                renderBg: (ctx, w, h) => {
+                    let grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#000b18');
+                    grad.addColorStop(1, '#00334e');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Bubbles
+                    ctx.fillStyle = 'rgba(0, 188, 212, 0.3)';
+                    let time = Date.now() / 1000;
+                    for(let i=0; i<30; i++) {
+                        let x = (Math.sin(time + i) * 100) + (w * (i/30));
+                        let y = h - ((time * 50 + i*50) % h);
+                        ctx.beginPath();
+                        ctx.arc(x, y, (i%5)+2, 0, Math.PI*2);
+                        ctx.fill();
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #0f0; --secondary-color: #030; --panel-bg: rgba(0, 15, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: #000; color: #0f0; border: 1px solid #0f0; border-radius: 0; font-weight: bold; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 10px #0f0; }
+                    .inp { background: #000; border: 1px solid #0f0; color: #0f0; border-radius: 0; }
+                    .glass-panel { border: 1px solid #0f0; box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.2); }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'Wake Up, Neo.', submit1: 'TAKE RED PILL (Rank)', submit2: 'ENTER MATRIX (Show)' },
+                initExtra: () => {
+                    // Custom initialization could go here
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // Fade effect
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '16px monospace';
+
+                    // Simple raining code effect
+                    if(!window.matrixDrops) {
+                        window.matrixDrops = [];
+                        for(let i=0; i<w/20; i++) window.matrixDrops[i] = Math.random() * h;
+                    }
+
+                    for(let i=0; i<window.matrixDrops.length; i++) {
+                        let char = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        ctx.fillText(char, i*20, window.matrixDrops[i]*20);
+
+                        if(window.matrixDrops[i]*20 > h && Math.random() > 0.975) {
+                            window.matrixDrops[i] = 0;
+                        }
+                        window.matrixDrops[i]++;
+                    }
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -347,7 +420,10 @@
                         <div class="relative">
                             <label class="block text-xs uppercase tracking-widest mb-1 opacity-50" id="input-label">NEW NAME</label>
                             <textarea id="mainInput" rows="3" class="inp w-full p-4 rounded text-xl" placeholder="Enter new value..."></textarea>
-                            <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;">
+                            <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;" onchange="previewImage(event)">
+                            <div id="imagePreviewContainer" style="display: none; margin-top: 10px; text-align: center;">
+                                <img id="imagePreview" src="" alt="Image Preview" style="max-height: 150px; border-radius: 8px; margin: 0 auto; display: block; border: 2px solid var(--accent-color);">
+                            </div>
                         </div>
 
                         <div class="relative group mt-2">
@@ -433,7 +509,7 @@
             // 5. Start Canvas Animation
             initCanvas();
 
-            // 5. Start Clock
+            // 6. Start Clock
             setInterval(() => {
                 const now = new Date();
                 const time = now.toLocaleTimeString();
@@ -441,8 +517,35 @@
                 if(el) el.innerText = time;
             }, 1000);
 
+            // 7. Animate Entry
+            anime({
+                targets: '.container-box',
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutElastic(1, .8)'
+            });
+
             console.log(`Loaded Theme: ${currentTheme.name}`);
         };
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const previewImage = document.getElementById('imagePreview');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewImage.src = '';
+                previewContainer.style.display = 'none';
+            }
+        }
 
         function setMode(mode) {
             editMode = mode;
@@ -462,9 +565,18 @@
             if(mode === 'photo') {
                 document.getElementById('mainInput').style.display = 'none';
                 document.getElementById('imageFile').style.display = 'block';
+                // Show preview if image is selected
+                const fileInput = document.getElementById('imageFile');
+                if(fileInput && fileInput.files && fileInput.files.length > 0) {
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                }
             } else {
                 document.getElementById('mainInput').style.display = 'block';
                 document.getElementById('imageFile').style.display = 'none';
+                const previewContainer = document.getElementById('imagePreviewContainer');
+                if (previewContainer) {
+                    previewContainer.style.display = 'none';
+                }
             }
         }
 
@@ -474,6 +586,18 @@
             div.style.color = isError ? '#ff5555' : 'inherit';
             div.innerText = `> ${msg}`;
             con.prepend(div);
+
+            // Also show Toastify notification
+            Toastify({
+                text: msg,
+                duration: 3000,
+                close: true,
+                gravity: "top", // `top` or `bottom`
+                position: "right", // `left`, `center` or `right`
+                style: {
+                    background: isError ? "linear-gradient(to right, #ff5f6d, #ffc371)" : "linear-gradient(to right, #00b09b, #96c93d)",
+                }
+            }).showToast();
         }
 
         async function executeAction(type) {
@@ -496,6 +620,14 @@
                     
                     if (!file) {
                         log('ERROR: Image file is required.', true);
+                        Swal.fire({
+                            title: 'Validation Error',
+                            text: 'Please select a valid image file before uploading.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK',
+                            background: 'var(--panel-bg)',
+                            color: 'var(--text-color)'
+                        });
                         return;
                     }
 
