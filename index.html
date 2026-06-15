@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -310,6 +312,106 @@
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
                 }
+            },
+            {
+                id: 'terminal',
+                name: 'Terminal OS',
+                fonts: ['https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #050505; --text-color: #00ff41; --accent-color: #008f11; --secondary-color: #003b00; --panel-bg: rgba(5, 5, 5, 0.9); --font-main: 'Fira Code', monospace; --font-head: 'Fira Code', monospace; }
+                    .btn { background: #003b00; color: #00ff41; border: 1px solid #00ff41; text-transform: lowercase; }
+                    .btn:hover { background: #00ff41; color: #050505; }
+                    .inp { background: #050505; border: 1px solid #008f11; color: #00ff41; border-radius: 0; }
+                    .inp:focus { border-color: #00ff41; outline: none; box-shadow: none; }
+                    .glass-panel { border: 1px solid #00ff41; box-shadow: none; border-radius: 0; }
+                    .typed-cursor { opacity: 1; animation: typedjsBlink 0.7s infinite; }
+                    @keyframes typedjsBlink { 50% { opacity: 0.0; } }
+                `,
+                phrases: { title: 'root@telegram:~#', sub: 'Awaiting execution parameters...', submit1: './set_rank.sh', submit2: './broadcast_show.sh' },
+                initExtra: () => {
+                    if (window.TerminalTyped) window.TerminalTyped.destroy();
+                    window.TerminalTyped = new Typed('.hero-title-typed', {
+                        strings: ['root@telegram:~#', 'ssh admin@bot.net', 'initiating override...'],
+                        typeSpeed: 50,
+                        backSpeed: 30,
+                        loop: true
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#050505'; ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = 'rgba(0, 255, 65, 0.03)';
+                    for(let i=0; i<h; i+=4) {
+                        ctx.fillRect(0, i, w, 1);
+                    }
+                }
+            },
+            {
+                id: 'animeflow',
+                name: 'Fluid Waves',
+                fonts: ['https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Quicksand:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #1a1a2e; --text-color: #ffffff; --accent-color: #e94560; --secondary-color: #16213e; --panel-bg: rgba(22, 33, 62, 0.7); --font-main: 'Poppins', sans-serif; --font-head: 'Quicksand', sans-serif; }
+                    .btn { background: #e94560; color: #fff; border-radius: 30px; border: none; font-weight: 600; padding: 12px 24px; box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4); }
+                    .btn:hover { background: #ff5c77; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233, 69, 96, 0.6); }
+                    .inp { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 12px; backdrop-filter: blur(5px); }
+                    .inp:focus { border-color: #e94560; background: rgba(255,255,255,0.1); }
+                    .glass-panel { border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); }
+                `,
+                phrases: { title: 'Flow State', sub: 'Smooth transitions, bold identity.', submit1: 'Sync Rank', submit2: 'Update Show' },
+                initExtra: () => {
+                    const canvas = document.getElementById('bgCanvas');
+                    anime({
+                        targets: '.glass-panel',
+                        translateY: [50, 0],
+                        opacity: [0, 1],
+                        duration: 1200,
+                        easing: 'easeOutElastic(1, .8)'
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    let time = Date.now() / 2000;
+                    ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0,0,w,h);
+
+                    for(let i=0; i<3; i++) {
+                        ctx.beginPath();
+                        for(let x=0; x<=w; x+=20) {
+                            let y = h/2 + Math.sin(x/200 + time + i) * 100 * Math.sin(time*0.5);
+                            if(x==0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+                        }
+                        ctx.lineTo(w, h);
+                        ctx.lineTo(0, h);
+                        ctx.fillStyle = `rgba(233, 69, 96, ${0.1 - i*0.03})`;
+                        ctx.fill();
+                    }
+                }
+            },
+            {
+                id: 'fantasy',
+                name: 'Arcane Magic',
+                fonts: ['https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap'],
+                css: `
+                    :root { --bg-color: #0f0c29; --text-color: #e0c3fc; --accent-color: #8ec5fc; --secondary-color: #302b63; --panel-bg: rgba(36, 36, 62, 0.85); --font-main: 'Cormorant Garamond', serif; --font-head: 'Cinzel Decorative', cursive; }
+                    .btn { background: transparent; border: 1px solid #8ec5fc; color: #8ec5fc; border-radius: 4px; position: relative; overflow: hidden; font-family: 'Cinzel Decorative'; font-weight: bold; }
+                    .btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(142, 197, 252, 0.4), transparent); transition: left 0.5s; }
+                    .btn:hover::before { left: 100%; }
+                    .btn:hover { box-shadow: 0 0 15px rgba(142, 197, 252, 0.5); }
+                    .inp { background: rgba(0,0,0,0.3); border: 1px solid #4a4e69; color: #e0c3fc; font-style: italic; font-size: 1.1rem; }
+                    .glass-panel { border: 1px solid #8ec5fc; border-radius: 8px; box-shadow: inset 0 0 20px rgba(142, 197, 252, 0.1), 0 0 30px rgba(0,0,0,0.8); }
+                `,
+                phrases: { title: 'The Arcane Sanctum', sub: 'Weave your digital spell', submit1: 'Cast Global Rune', submit2: 'Enchant Show Name' },
+                renderBg: (ctx, w, h) => {
+                    let grad = ctx.createLinearGradient(0,0,w,h);
+                    grad.addColorStop(0, '#0f0c29'); grad.addColorStop(0.5, '#302b63'); grad.addColorStop(1, '#24243e');
+                    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+
+                    let time = Date.now() / 1000;
+                    ctx.fillStyle = 'rgba(142, 197, 252, 0.5)';
+                    for(let i=0; i<30; i++) {
+                        let x = (Math.sin(time + i) * w/2) + w/2;
+                        let y = (Math.cos(time*0.5 + i) * h/2) + h/2;
+                        ctx.beginPath(); ctx.arc(x, y, Math.random()*2 + 1, 0, Math.PI*2); ctx.fill();
+                    }
+                }
             }
         ];
 
@@ -317,9 +419,13 @@
         // LAYOUT GENERATORS
         // ==========================================
         function getLayout(theme) {
+            let titleHtml = theme.id === 'terminal'
+                ? '<div class="text-2xl font-bold tracking-widest hero-title"><span class="hero-title-typed"></span></div>'
+                : '<div class="text-2xl font-bold tracking-widest ' + (theme.id === 'broken' ? 'glitch-active' : '') + ' ' + (theme.id === 'boys' ? 'hero-title' : '') + '">' + theme.phrases.title + '</div>';
+
             return `
             <nav class="w-full p-6 flex justify-between items-center z-50">
-                <div class="text-2xl font-bold tracking-widest ${theme.id === 'broken' ? 'glitch-active' : ''} ${theme.id === 'boys' ? 'hero-title' : ''}">${theme.phrases.title}</div>
+                ${titleHtml}
                 <div class="text-xs md:text-sm opacity-70 font-mono" id="clock">00:00:00</div>
             </nav>
 
@@ -347,7 +453,17 @@
                         <div class="relative">
                             <label class="block text-xs uppercase tracking-widest mb-1 opacity-50" id="input-label">NEW NAME</label>
                             <textarea id="mainInput" rows="3" class="inp w-full p-4 rounded text-xl" placeholder="Enter new value..."></textarea>
-                            <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;">
+                            <div id="imageInputContainer" style="display: none;" class="w-full">
+                                <label for="imageFile" class="inp flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-black/20 transition-all" style="border-color: var(--accent-color);">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <i class="fa-solid fa-cloud-arrow-up text-3xl mb-2" style="color: var(--accent-color);"></i>
+                                        <p class="mb-2 text-sm text-center"><span class="font-bold">Click to upload</span></p>
+                                        <p class="text-xs text-center opacity-70">JPG, JPEG or PNG (MAX. 5MB)</p>
+                                        <p id="fileNameDisplay" class="mt-2 text-sm font-bold truncate max-w-xs" style="color: var(--accent-color);"></p>
+                                    </div>
+                                    <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="hidden" onchange="document.getElementById('fileNameDisplay').innerText = this.files[0] ? 'Selected: ' + this.files[0].name : ''">
+                                </label>
+                            </div>
                         </div>
 
                         <div class="relative group mt-2">
@@ -405,6 +521,10 @@
         let currentTheme = null;
         let editMode = 'name';
 
+        // ==========================================
+        // API CONFIGURATION MAP
+        // Maps UI modes to Telegram API endpoints and payload parameters
+        // ==========================================
         const apiMap = {
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
@@ -461,10 +581,10 @@
             // Toggle Input vs File manually to preserve your layout bounds
             if(mode === 'photo') {
                 document.getElementById('mainInput').style.display = 'none';
-                document.getElementById('imageFile').style.display = 'block';
+                document.getElementById('imageInputContainer').style.display = 'block';
             } else {
                 document.getElementById('mainInput').style.display = 'block';
-                document.getElementById('imageFile').style.display = 'none';
+                document.getElementById('imageInputContainer').style.display = 'none';
             }
         }
 
@@ -496,11 +616,34 @@
                     
                     if (!file) {
                         log('ERROR: Image file is required.', true);
+                        Swal.fire({
+                            title: 'Validation Error',
+                            text: 'Please select an image file first.',
+                            icon: 'warning',
+                            background: 'var(--panel-bg)',
+                            color: 'var(--text-color)'
+                        });
                         return;
                     }
 
+                    if (file.size > 5 * 1024 * 1024) {
+                        log('ERROR: File size exceeds 5MB limit.', true);
+                        Swal.fire({
+                            title: 'File Too Large',
+                            text: 'Please select an image smaller than 5MB.',
+                            icon: 'warning',
+                            background: 'var(--panel-bg)',
+                            color: 'var(--text-color)'
+                        });
+                        return;
+                    }
+
+                    // Build FormData payload specifically for Telegram Bot API profile photos
+                    // The Telegram API expects 'photo' to be a file stream/blob when using multipart/form-data
                     const formData = new FormData();
-                    formData.append('photo', file);
+                    formData.append(conf.param, file);
+
+                    log(`Uploading image (${(file.size / 1024).toFixed(1)} KB)...`);
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
