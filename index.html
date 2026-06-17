@@ -10,6 +10,9 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -78,8 +81,47 @@
         // ==========================================
         const themes = [
             {
-                id: 'hacker',
-                name: 'Zero Day',
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Blinker:wght@700&display=swap', 'https://fonts.googleapis.com/css2?family=Oxanium:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #0f0f1b; --text-color: #0ff; --accent-color: #f0f; --secondary-color: #2b2b40; --panel-bg: rgba(15,15,27,0.85); --font-main: 'Oxanium', sans-serif; --font-head: 'Blinker', sans-serif; }
+                    .btn { background: transparent; border: 2px solid #f0f; color: #f0f; text-transform: uppercase; box-shadow: 0 0 10px #f0f; transition: all 0.2s; }
+                    .btn:hover { background: #f0f; color: #000; box-shadow: 0 0 20px #f0f, 0 0 40px #f0f; }
+                    .inp { background: rgba(0,0,0,0.5); border: 1px solid #0ff; color: #0ff; border-radius: 0; box-shadow: inset 0 0 10px rgba(0,255,255,0.2); }
+                    .inp:focus { border-color: #f0f; box-shadow: inset 0 0 10px rgba(255,0,255,0.5); outline: none; }
+                    .glass-panel { border-left: 4px solid #0ff; border-right: 4px solid #f0f; border-radius: 0; }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Establish Link to the Mainframe', submit1: 'UPLOAD ICEBREAKER (Rank)', submit2: 'JACK IN (Show)' },
+                initExtra: () => {
+                    anime({
+                        targets: '.glass-panel',
+                        borderColor: ['#0ff', '#f0f', '#0ff'],
+                        boxShadow: ['0 0 10px #0ff', '0 0 20px #f0f', '0 0 10px #0ff'],
+                        duration: 3000,
+                        loop: true,
+                        direction: 'alternate',
+                        easing: 'linear'
+                    });
+                },
+                renderBg: (ctx, w, h) => {
+                    // Moving glitch bars
+                    ctx.fillStyle = '#0f0f1b';
+                    ctx.fillRect(0,0,w,h);
+
+                    if (Math.random() > 0.9) {
+                        ctx.fillStyle = `rgba(0, 255, 255, ${Math.random() * 0.3})`;
+                        ctx.fillRect(0, Math.random() * h, w, Math.random() * 10);
+                    }
+                    if (Math.random() > 0.95) {
+                        ctx.fillStyle = `rgba(255, 0, 255, ${Math.random() * 0.3})`;
+                        ctx.fillRect(0, Math.random() * h, w, Math.random() * 20);
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Matrix',
                 fonts: ['https://fonts.googleapis.com/css2?family=VT323&display=swap'],
                 css: `
                     :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #003300; --panel-bg: rgba(0,20,0,0.9); --font-main: 'VT323', monospace; --font-head: 'VT323', monospace; }
@@ -87,7 +129,7 @@
                     .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 15px #0f0; }
                     .inp { background: #000; border: 1px solid #0f0; color: #0f0; font-family: 'VT323'; }
                 `,
-                phrases: { title: 'SYSTEM_ROOT_ACCESS', sub: 'Execute Protocol 8096', submit1: 'INJECT_PAYLOAD [RANK]', submit2: 'OVERRIDE_LANG [SHOW]' },
+                phrases: { title: 'WAKE UP NEO', sub: 'The Matrix has you...', submit1: 'FOLLOW THE WHITE RABBIT (Rank)', submit2: 'KNOCK KNOCK (Show)' },
                 renderBg: (ctx, w, h) => {
                     ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
                     ctx.fillStyle = '#0f0'; ctx.font = '15px monospace';
@@ -341,12 +383,14 @@
                             <button onclick="setMode('name')" id="btn-name" class="py-2 opacity-100 border-b-2 border-[var(--accent-color)] text-sm md:text-base">Name</button>
                             <button onclick="setMode('desc')" id="btn-desc" class="py-2 opacity-50 text-sm md:text-base">Desc</button>
                             <button onclick="setMode('about')" id="btn-about" class="py-2 opacity-50 text-sm md:text-base">About</button>
+                            <!-- Profile picture upload feature button -->
                             <button onclick="setMode('photo')" id="btn-photo" class="py-2 opacity-50 text-sm md:text-base">Photo</button>
                         </div>
 
                         <div class="relative">
                             <label class="block text-xs uppercase tracking-widest mb-1 opacity-50" id="input-label">NEW NAME</label>
                             <textarea id="mainInput" rows="3" class="inp w-full p-4 rounded text-xl" placeholder="Enter new value..."></textarea>
+                            <!-- Hidden image file input, shown only in photo mode -->
                             <input type="file" id="imageFile" accept=".jpg, .jpeg, .png" class="inp w-full p-4 rounded text-xl" style="display: none;">
                         </div>
 
@@ -405,6 +449,7 @@
         let currentTheme = null;
         let editMode = 'name';
 
+        // Explicitly mapping profile photo mode
         const apiMap = {
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
@@ -491,7 +536,7 @@
                 let res;
 
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
+                    // Profile Photo Upload Logic using FormData
                     const file = document.getElementById('imageFile').files[0];
                     
                     if (!file) {
@@ -530,35 +575,32 @@
                 if(data.ok) {
                     log('SUCCESS: Updated.', false);
                     log(JSON.stringify(data.result));
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'Cool',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: "Success! Updated successfully.",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "right",
+                        style: { background: "linear-gradient(to right, #00b09b, #96c93d)" }
+                    }).showToast();
                 } else {
                     log(`API ERROR: ${data.description}`, true);
-                    Swal.fire({
-                        title: 'Error!',
-                        text: data.description,
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: `Error! ${data.description}`,
+                        duration: 3000,
+                        gravity: "top",
+                        position: "right",
+                        style: { background: "linear-gradient(to right, #ff5f6d, #ffc371)" }
+                    }).showToast();
                 }
             } catch(e) {
                 log(`NET ERROR: ${e.message}`, true);
-                Swal.fire({
-                    title: 'Network Error!',
-                    text: e.message,
-                    icon: 'error',
-                    confirmButtonText: 'OK',
-                    background: 'var(--panel-bg)',
-                    color: 'var(--text-color)'
-                });
+                Toastify({
+                    text: `Network Error! ${e.message}`,
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    style: { background: "linear-gradient(to right, #ff5f6d, #ffc371)" }
+                }).showToast();
             }
         }
 
