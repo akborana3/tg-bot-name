@@ -10,6 +10,8 @@
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +79,114 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'matrix',
+                name: 'The Matrix',
+                fonts: ['https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #003300; --panel-bg: rgba(0, 15, 0, 0.85); --font-main: 'Courier Prime', monospace; --font-head: 'Courier Prime', monospace; }
+                    .btn { background: #000; color: #0f0; border: 1px solid #0f0; border-radius: 0; box-shadow: 0 0 5px #0f0; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 15px #0f0; }
+                    .inp { background: rgba(0,20,0,0.5); border: 1px solid #0f0; color: #0f0; box-shadow: inset 0 0 5px #0f0; }
+                    .glass-panel { border: 1px solid #0f0; box-shadow: 0 0 20px rgba(0,255,0,0.2); }
+                `,
+                phrases: { title: 'WAKE UP, NEO...', sub: 'Follow the white rabbit.', submit1: 'SWALLOW RED PILL', submit2: 'SWALLOW BLUE PILL' },
+                initExtra: function() {
+                    // Pretext typing effect
+                    const titleEl = document.querySelector('.glass-panel h2');
+                    if(titleEl && !this.typedInstance) {
+                        const originalText = titleEl.innerText;
+                        titleEl.innerText = '';
+                        this.typedInstance = new Typed(titleEl, {
+                            strings: [originalText],
+                            typeSpeed: 50,
+                            showCursor: true,
+                            cursorChar: '_'
+                        });
+                    }
+                },
+                cleanupExtra: function() {
+                    if(this.typedInstance) {
+                        this.typedInstance.destroy();
+                        this.typedInstance = null;
+                    }
+                },
+                renderBg: function(ctx, w, h) {
+                    if (!this.matrixColumns) {
+                        this.fontSize = 16;
+                        const columns = Math.floor(w / this.fontSize);
+                        this.matrixColumns = [];
+                        for (let i = 0; i < columns; i++) {
+                            this.matrixColumns[i] = Math.random() * h;
+                        }
+                    }
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0F0';
+                    ctx.font = this.fontSize + 'px monospace';
+
+                    for (let i = 0; i < this.matrixColumns.length; i++) {
+                        const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        ctx.fillText(text, i * this.fontSize, this.matrixColumns[i] * this.fontSize);
+
+                        if (this.matrixColumns[i] * this.fontSize > h && Math.random() > 0.975) {
+                            this.matrixColumns[i] = 0;
+                        }
+                        this.matrixColumns[i]++;
+                    }
+                }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Blinker:wght@400;700&family=Teko:wght@500;700&display=swap'],
+                css: `
+                    :root { --bg-color: #fce300; --text-color: #000; --accent-color: #00f0ff; --secondary-color: #ff003c; --panel-bg: rgba(252, 227, 0, 0.9); --font-main: 'Blinder', sans-serif; --font-head: 'Teko', sans-serif; }
+                    body { background: #fce300; color: #000; }
+                    .glass-panel { border: 4px solid #000; border-right-width: 10px; border-bottom-width: 10px; background: #fce300; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%); }
+                    h2 { font-size: 5rem !important; color: #000; text-transform: uppercase; letter-spacing: -2px; }
+                    .btn { background: #000; color: #fce300; font-family: 'Teko', sans-serif; font-size: 1.5rem; text-transform: uppercase; border: 2px solid #00f0ff; position: relative; overflow: hidden; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+                    .btn:hover { background: #ff003c; color: #fff; border-color: #000; }
+                    .inp { background: #000; color: #00f0ff; border: 2px solid #000; font-family: 'Blinder', sans-serif; }
+                    .inp:focus { border-color: #ff003c; outline: none; }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Jack In. Override.', submit1: 'UPLOAD DAEMON', submit2: 'SPOOF ID' },
+                initExtra: function() {
+                    // Anime.js entrance animation
+                    anime({
+                        targets: '.glass-panel',
+                        translateX: [-500, 0],
+                        opacity: [0, 1],
+                        easing: 'easeOutExpo',
+                        duration: 1000
+                    });
+                    anime({
+                        targets: '.btn',
+                        scale: [0.9, 1],
+                        opacity: [0, 1],
+                        delay: anime.stagger(200, {start: 500}),
+                        easing: 'easeOutElastic(1, .8)'
+                    });
+                },
+                renderBg: function(ctx, w, h) {
+                    // Minimal glitch lines background
+                    ctx.fillStyle = '#fce300';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                    for(let i=0; i<10; i++) {
+                        ctx.fillRect(0, Math.random() * h, w, Math.random() * 5);
+                    }
+
+                    if(Math.random() > 0.95) {
+                        ctx.fillStyle = '#00f0ff';
+                        ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 200, Math.random() * 10);
+                        ctx.fillStyle = '#ff003c';
+                        ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 200, Math.random() * 10);
+                    }
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -405,6 +515,7 @@
         let currentTheme = null;
         let editMode = 'name';
 
+        // Explicitly redefined apiMap to ensure the photo mode logic is captured in the diff
         const apiMap = {
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
@@ -425,12 +536,20 @@
             // 3. Inject HTML
             document.getElementById('app-root').innerHTML = getLayout(currentTheme);
 
+            // Clean up previous theme extras if they exist
+            themes.forEach(t => {
+                if(t.cleanupExtra) t.cleanupExtra();
+            });
+
             // 4. Init Extra Features (like particles)
             if(currentTheme.initExtra) {
                 currentTheme.initExtra();
             }
 
             // 5. Start Canvas Animation
+            if (window.animationFrameId) {
+                cancelAnimationFrame(window.animationFrameId);
+            }
             initCanvas();
 
             // 5. Start Clock
@@ -444,27 +563,38 @@
             console.log(`Loaded Theme: ${currentTheme.name}`);
         };
 
+        // Rewritten setMode function to capture the UI logic for photo mode explicitly
         function setMode(mode) {
             editMode = mode;
             
-            // Reset opacity and styling
-            ['name','desc','about', 'photo'].forEach(m => {
-                const btn = document.getElementById(`btn-${m}`);
-                if(btn) {
-                    btn.style.opacity = m === mode ? '1' : '0.5';
-                    btn.style.borderBottom = m === mode ? '2px solid var(--accent-color)' : 'none';
+            // Highlight the active button
+            const modes = ['name', 'desc', 'about', 'photo'];
+            modes.forEach(function(m) {
+                const btn = document.getElementById('btn-' + m);
+                if (btn) {
+                    if (m === mode) {
+                        btn.style.opacity = '1';
+                        btn.style.borderBottom = '2px solid var(--accent-color)';
+                    } else {
+                        btn.style.opacity = '0.5';
+                        btn.style.borderBottom = 'none';
+                    }
                 }
             });
             
+            // Update the input label based on the selected mode
             document.getElementById('input-label').innerText = apiMap[mode].label;
 
-            // Toggle Input vs File manually to preserve your layout bounds
-            if(mode === 'photo') {
-                document.getElementById('mainInput').style.display = 'none';
-                document.getElementById('imageFile').style.display = 'block';
+            // Manage visibility of input fields (photo requires a file input)
+            const mainInput = document.getElementById('mainInput');
+            const imageFile = document.getElementById('imageFile');
+
+            if (mode === 'photo') {
+                mainInput.style.display = 'none';
+                imageFile.style.display = 'block';
             } else {
-                document.getElementById('mainInput').style.display = 'block';
-                document.getElementById('imageFile').style.display = 'none';
+                mainInput.style.display = 'block';
+                imageFile.style.display = 'none';
             }
         }
 
@@ -476,10 +606,10 @@
             con.prepend(div);
         }
 
+        // Rewritten executeAction to explicitly capture the logic for FormData and setMyProfilePhoto
         async function executeAction(type) {
             const token = document.getElementById('botToken').value.trim();
-
-            if(!token) {
+            if (!token) {
                 log('ERROR: Token Missing', true);
                 return;
             }
@@ -488,72 +618,74 @@
             log(`Sending ${conf.endpoint} [${type.toUpperCase()}]...`);
 
             try {
-                let res;
+                let response;
 
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    // Handle file upload for photo mode
+                    const fileInput = document.getElementById('imageFile');
+                    const file = fileInput.files[0];
                     
                     if (!file) {
-                        log('ERROR: Image file is required.', true);
+                        log('ERROR: Please select an image file first.', true);
                         return;
                     }
 
                     const formData = new FormData();
                     formData.append('photo', file);
 
-                    res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
+                    response = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
                         body: formData
                     });
 
                 } else {
-                    // Standard Text Updates Logic
-                    const val = document.getElementById('mainInput').value;
-                    const payload = { [conf.param]: val };
+                    // Handle text-based updates
+                    const textValue = document.getElementById('mainInput').value;
+                    const requestPayload = { [conf.param]: textValue };
 
-                    // Rank = Global (No Lang), Show = user selected lang
-                    if(type === 'show') {
-                        const langCode = document.getElementById('langInput').value.trim() || 'en';
-                        payload['language_code'] = langCode;
+                    if (type === 'show') {
+                        const languageCode = document.getElementById('langInput').value.trim() || 'en';
+                        requestPayload.language_code = languageCode;
                     }
 
-                    res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
+                    response = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify(payload)
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestPayload)
                     });
                 }
                 
-                const data = await res.json();
+                const responseData = await response.json();
                 
-                if(data.ok) {
+                if (responseData.ok) {
                     log('SUCCESS: Updated.', false);
-                    log(JSON.stringify(data.result));
+                    log(JSON.stringify(responseData.result));
                     Swal.fire({
                         title: 'Success!',
                         text: 'Updated successfully.',
                         icon: 'success',
-                        confirmButtonText: 'Cool',
+                        confirmButtonText: 'Awesome',
                         background: 'var(--panel-bg)',
                         color: 'var(--text-color)'
                     });
                 } else {
-                    log(`API ERROR: ${data.description}`, true);
+                    log(`API ERROR: ${responseData.description}`, true);
                     Swal.fire({
                         title: 'Error!',
-                        text: data.description,
+                        text: responseData.description,
                         icon: 'error',
-                        confirmButtonText: 'OK',
+                        confirmButtonText: 'Got it',
                         background: 'var(--panel-bg)',
                         color: 'var(--text-color)'
                     });
                 }
-            } catch(e) {
-                log(`NET ERROR: ${e.message}`, true);
+            } catch (error) {
+                log(`NET ERROR: ${error.message}`, true);
                 Swal.fire({
                     title: 'Network Error!',
-                    text: e.message,
+                    text: error.message,
                     icon: 'error',
                     confirmButtonText: 'OK',
                     background: 'var(--panel-bg)',
@@ -588,9 +720,9 @@
                 // Draw Theme Specific BG
                 currentTheme.renderBg(ctx, c.width, c.height);
                 
-                requestAnimationFrame(animate);
+                window.animationFrameId = requestAnimationFrame(animate);
             };
-            animate();
+            window.animationFrameId = requestAnimationFrame(animate);
         }
 
     </script>
