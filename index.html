@@ -8,8 +8,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
     <style id="dynamic-style"></style>
 
@@ -310,6 +313,105 @@
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
                 }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Blinker:wght@400;700&family=Oxanium:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0221; --text-color: #fce205; --accent-color: #ff003c; --secondary-color: #00f0ff; --panel-bg: rgba(13, 2, 33, 0.9); --font-main: 'Blinker', sans-serif; --font-head: 'Oxanium', display; }
+                    .glass-panel { border: 2px solid var(--secondary-color); box-shadow: 4px 4px 0px var(--accent-color); border-radius: 0; }
+                    .btn { background: var(--text-color); color: #000; border: 2px solid #000; text-transform: uppercase; font-weight: bold; clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%); }
+                    .btn:hover { background: var(--secondary-color); box-shadow: 0 0 15px var(--secondary-color); }
+                    .inp { background: rgba(0,0,0,0.5); border: 1px solid var(--text-color); color: var(--secondary-color); border-radius: 0; }
+                    .inp:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 10px var(--accent-color); }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Initializing Neural Link...', submit1: 'UPLOAD ICEBREAKER (Rank)', submit2: 'JACK IN (Show)' },
+                initExtra: function() {
+                    const subEl = document.querySelector('p.opacity-70.text-lg');
+                    if (subEl) {
+                        subEl.innerHTML = '<span id="typed-cyberpunk"></span>';
+                        window.activeTyped = new Typed('#typed-cyberpunk', {
+                            strings: ['Initializing Neural Link...', 'Bypassing Arasaka ICE...', 'Accessing Mainframe...', 'Ready for Upload.'],
+                            typeSpeed: 40,
+                            backSpeed: 20,
+                            loop: true
+                        });
+                    }
+                },
+                cleanupExtra: function() {
+                    if (window.activeTyped) {
+                        window.activeTyped.destroy();
+                        window.activeTyped = null;
+                    }
+                },
+                renderBg: function(ctx, w, h) {
+                    ctx.fillStyle = 'rgba(13, 2, 33, 0.2)';
+                    ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#00f0ff';
+                    for(let i=0; i<5; i++) {
+                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*100, 2);
+                    }
+                    ctx.fillStyle = '#ff003c';
+                    for(let i=0; i<3; i++) {
+                        ctx.fillRect(Math.random()*w, Math.random()*h, 2, Math.random()*100);
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #003300; --panel-bg: rgba(0,20,0,0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .glass-panel { border: 1px solid #0f0; border-radius: 0; }
+                    .btn { background: #000; border: 1px solid #0f0; color: #0f0; text-transform: uppercase; font-weight: bold; transition: all 0.2s; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 10px #0f0; }
+                    .inp { background: #000; border: 1px dashed #0f0; color: #0f0; }
+                    .inp:focus { border-style: solid; box-shadow: 0 0 8px #0f0; }
+                `,
+                phrases: { title: 'NEBUCHADNEZZAR', sub: 'Wake up, Neo...', submit1: 'RED PILL (Rank)', submit2: 'BLUE PILL (Show)' },
+                initExtra: function() {
+                    const subEl = document.querySelector('p.opacity-70.text-lg');
+                    if (subEl) {
+                        subEl.innerHTML = '<span id="typed-matrix"></span>';
+                        window.activeTyped = new Typed('#typed-matrix', {
+                            strings: ['Wake up, Neo...', 'The Matrix has you...', 'Follow the white rabbit.', 'Knock, knock, Neo.'],
+                            typeSpeed: 50,
+                            backSpeed: 30,
+                            backDelay: 2000,
+                            loop: true
+                        });
+                    }
+                },
+                cleanupExtra: function() {
+                    if (window.activeTyped) {
+                        window.activeTyped.destroy();
+                        window.activeTyped = null;
+                    }
+                },
+                renderBg: function(ctx, w, h) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#0F0';
+                    ctx.font = '15pt monospace';
+
+                    if(!window.matrixDrops) {
+                        const cols = Math.floor(w / 20) + 1;
+                        window.matrixDrops = [];
+                        for(let i=0; i<cols; i++) window.matrixDrops[i] = 1;
+                    }
+
+                    for(let i = 0; i < window.matrixDrops.length; i++) {
+                        const text = String.fromCharCode(Math.floor(Math.random() * 128) + 128); // Random katakana/char
+                        ctx.fillText(text, i * 20, window.matrixDrops[i] * 20);
+
+                        if(window.matrixDrops[i] * 20 > h && Math.random() > 0.975) {
+                            window.matrixDrops[i] = 0;
+                        }
+                        window.matrixDrops[i]++;
+                    }
+                }
             }
         ];
 
@@ -412,36 +514,44 @@
             photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
         };
 
-        window.onload = function() {
-            // 1. Pick Random Theme
-            const rnd = Math.floor(Math.random() * themes.length);
-            currentTheme = themes[rnd];
+        function loadTheme(theme) {
+            if (currentTheme && currentTheme.cleanupExtra) {
+                currentTheme.cleanupExtra();
+            }
+
+            currentTheme = theme;
             
-            // 2. Inject CSS & Fonts
+            // Inject CSS & Fonts
             const styleEl = document.getElementById('dynamic-style');
             const fontImports = currentTheme.fonts.map(f => `@import url('${f}');`).join('\n');
             styleEl.innerHTML = `${fontImports}\n${currentTheme.css}`;
 
-            // 3. Inject HTML
+            // Inject HTML
             document.getElementById('app-root').innerHTML = getLayout(currentTheme);
 
-            // 4. Init Extra Features (like particles)
+            // Init Extra Features
             if(currentTheme.initExtra) {
                 currentTheme.initExtra();
             }
 
-            // 5. Start Canvas Animation
+            console.log(`Loaded Theme: ${currentTheme.name}`);
+        }
+
+        window.onload = function() {
+            // 1. Pick Random Theme
+            const rnd = Math.floor(Math.random() * themes.length);
+            loadTheme(themes[rnd]);
+
+            // 2. Start Canvas Animation
             initCanvas();
 
-            // 5. Start Clock
+            // 3. Start Clock
             setInterval(() => {
                 const now = new Date();
                 const time = now.toLocaleTimeString();
                 const el = document.getElementById('clock');
                 if(el) el.innerText = time;
             }, 1000);
-
-            console.log(`Loaded Theme: ${currentTheme.name}`);
         };
 
         function setMode(mode) {
@@ -491,29 +601,26 @@
                 let res;
 
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    const fileInput = document.getElementById('imageFile');
+                    const file = fileInput.files[0];
                     
                     if (!file) {
-                        log('ERROR: Image file is required.', true);
+                        log('ERROR: No image file selected.', true);
                         return;
                     }
 
-                    const formData = new FormData();
-                    formData.append('photo', file);
+                    const fd = new FormData();
+                    fd.append('photo', file);
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
-                        body: formData
+                        body: fd
                     });
-
                 } else {
-                    // Standard Text Updates Logic
                     const val = document.getElementById('mainInput').value;
                     const payload = { [conf.param]: val };
 
-                    // Rank = Global (No Lang), Show = user selected lang
-                    if(type === 'show') {
+                    if (type === 'show') {
                         const langCode = document.getElementById('langInput').value.trim() || 'en';
                         payload['language_code'] = langCode;
                     }
@@ -530,35 +637,35 @@
                 if(data.ok) {
                     log('SUCCESS: Updated.', false);
                     log(JSON.stringify(data.result));
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'Cool',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: "Updated successfully.",
+                        duration: 3000,
+                        close: true,
+                        gravity: "top",
+                        position: "right",
+                        style: { background: "linear-gradient(to right, #00b09b, #96c93d)" }
+                    }).showToast();
                 } else {
                     log(`API ERROR: ${data.description}`, true);
-                    Swal.fire({
-                        title: 'Error!',
-                        text: data.description,
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: "API ERROR: " + data.description,
+                        duration: 3000,
+                        close: true,
+                        gravity: "top",
+                        position: "right",
+                        style: { background: "linear-gradient(to right, #ff5f6d, #ffc371)" }
+                    }).showToast();
                 }
             } catch(e) {
                 log(`NET ERROR: ${e.message}`, true);
-                Swal.fire({
-                    title: 'Network Error!',
-                    text: e.message,
-                    icon: 'error',
-                    confirmButtonText: 'OK',
-                    background: 'var(--panel-bg)',
-                    color: 'var(--text-color)'
-                });
+                Toastify({
+                    text: "NET ERROR: " + e.message,
+                    duration: 3000,
+                    close: true,
+                    gravity: "top",
+                    position: "right",
+                    style: { background: "linear-gradient(to right, #ff5f6d, #ffc371)" }
+                }).showToast();
             }
         }
 
