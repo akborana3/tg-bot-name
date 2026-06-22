@@ -8,8 +8,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -77,6 +80,48 @@
         // THEME DEFINITIONS
         // ==========================================
         const themes = [
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #fce803; --text-color: #000; --accent-color: #ff003c; --secondary-color: #111; --panel-bg: rgba(252, 232, 3, 0.9); --font-main: 'Chakra Petch', sans-serif; --font-head: 'Chakra Petch', sans-serif; }
+                    .btn { background: #000; color: #fce803; border: 2px solid #ff003c; border-radius: 0; text-transform: uppercase; font-weight: bold; }
+                    .btn:hover { background: #ff003c; color: #fff; box-shadow: 4px 4px 0 #000; }
+                    .inp { background: #fff; border: 2px solid #000; color: #000; border-radius: 0; }
+                    .glass-panel { border: 4px solid #000; border-radius: 0 !important; box-shadow: 10px 10px 0 #000; }
+                `,
+                phrases: { title: 'NETRUNNER HUB', sub: '', submit1: 'JACK IN (Rank)', submit2: 'UPLOAD FIX (Show)' },
+                initExtra: () => {
+                    anime({
+                        targets: '.glass-panel',
+                        translateY: [-50, 0],
+                        opacity: [0, 1],
+                        duration: 800,
+                        easing: 'easeOutExpo'
+                    });
+                    if (activeTyped) activeTyped.destroy();
+                    activeTyped = new Typed('.opacity-70.text-lg', {
+                        strings: ['Wake up, Samurai.', 'We have a bot to burn.'],
+                        typeSpeed: 50,
+                        backSpeed: 30,
+                        loop: true
+                    });
+                },
+                cleanupExtra: () => {
+                    if (activeTyped) { activeTyped.destroy(); activeTyped = null; }
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#fce803'; ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#000';
+                    for(let i=0; i<w; i+=50) {
+                        ctx.fillRect(i, 0, 2, h);
+                    }
+                    for(let i=0; i<h; i+=50) {
+                        ctx.fillRect(0, i, w, 2);
+                    }
+                }
+            },
             {
                 id: 'hacker',
                 name: 'Zero Day',
@@ -404,12 +449,13 @@
         // ==========================================
         let currentTheme = null;
         let editMode = 'name';
+        let activeTyped = null;
 
         const apiMap = {
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
             about: { endpoint: 'setMyShortDescription', param: 'short_description', label: 'ABOUT (Bio)' },
-            photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
+            photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'UPDATE PROFILE PICTURE' }
         };
 
         window.onload = function() {
@@ -491,20 +537,21 @@
                 let res;
 
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    // Profile Photo Upload Logic (Revised)
+                    const imageInput = document.getElementById('imageFile');
+                    const selectedFile = imageInput.files[0];
                     
-                    if (!file) {
+                    if (!selectedFile) {
                         log('ERROR: Image file is required.', true);
                         return;
                     }
 
-                    const formData = new FormData();
-                    formData.append('photo', file);
+                    const uploadData = new FormData();
+                    uploadData.append('photo', selectedFile);
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
-                        body: formData
+                        body: uploadData
                     });
 
                 } else {
@@ -530,35 +577,38 @@
                 if(data.ok) {
                     log('SUCCESS: Updated.', false);
                     log(JSON.stringify(data.result));
-                    Swal.fire({
-                        title: 'Success!',
+                    Toastify({
                         text: 'Updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'Cool',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                        duration: 3000,
+                        gravity: "top",
+                        position: "right",
+                        style: {
+                            background: "linear-gradient(to right, #00b09b, #96c93d)",
+                        }
+                    }).showToast();
                 } else {
                     log(`API ERROR: ${data.description}`, true);
-                    Swal.fire({
-                        title: 'Error!',
+                    Toastify({
                         text: data.description,
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                        duration: 3000,
+                        gravity: "top",
+                        position: "right",
+                        style: {
+                            background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+                        }
+                    }).showToast();
                 }
             } catch(e) {
                 log(`NET ERROR: ${e.message}`, true);
-                Swal.fire({
-                    title: 'Network Error!',
+                Toastify({
                     text: e.message,
-                    icon: 'error',
-                    confirmButtonText: 'OK',
-                    background: 'var(--panel-bg)',
-                    color: 'var(--text-color)'
-                });
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    style: {
+                        background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+                    }
+                }).showToast();
             }
         }
 
