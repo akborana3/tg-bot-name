@@ -1,0 +1,21 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "A telegram bot to name change  # Bot Identity Manager — Vercel deploy",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akborana3/tg-bot-name.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/akborana3/tg-bot-name/issues"
+  },
+  "homepage": "https://github.com/akborana3/tg-bot-name#readme"
+}
