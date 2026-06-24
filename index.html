@@ -8,8 +8,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 
     <style id="dynamic-style"></style>
 
@@ -310,6 +313,186 @@
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
                 }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500&display=swap'],
+                css: `
+                    :root { --bg-color: #0d0221; --text-color: #0ff; --accent-color: #f0f; --secondary-color: #26012b; --panel-bg: rgba(13,2,33,0.85); --font-main: 'Rajdhani', sans-serif; --font-head: 'Orbitron', sans-serif; }
+                    .btn { background: transparent; color: #0ff; border: 2px solid #0ff; text-transform: uppercase; letter-spacing: 2px; position: relative; overflow: hidden; box-shadow: 0 0 10px #0ff inset, 0 0 10px #0ff; }
+                    .btn:hover { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff inset, 0 0 20px #0ff; }
+                    .inp { background: rgba(0,255,255,0.1); border: 1px solid #f0f; color: #0ff; border-radius: 0; box-shadow: 0 0 5px #f0f; }
+                    .glass-panel { border: 1px solid #0ff; box-shadow: 0 0 15px rgba(0,255,255,0.3); }
+                    h1 { text-shadow: 0 0 5px #f0f, 0 0 15px #f0f; }
+                `,
+                phrases: { title: 'NETRUNNER DECK', sub: 'Neural Link Established', submit1: 'UPLOAD CONSTRUCT (Rank)', submit2: 'OVERRIDE ICE (Show)' },
+                initExtra: function() {
+                    const titleEl = document.querySelector('h1');
+                    if(titleEl) {
+                        activeTyped = new Typed(titleEl, {
+                            strings: ['NETRUNNER DECK', 'JACKING IN...', 'SYSTEM ONLINE'],
+                            typeSpeed: 50,
+                            backSpeed: 30,
+                            loop: true
+                        });
+                    }
+                },
+                cleanupExtra: function() {
+                    if(activeTyped) {
+                        activeTyped.destroy();
+                        activeTyped = null;
+                    }
+                },
+                renderBg: (ctx, w, h) => {
+                    ctx.fillStyle = '#0d0221'; ctx.fillRect(0,0,w,h);
+                    ctx.strokeStyle = 'rgba(255, 0, 255, 0.2)';
+                    ctx.lineWidth = 1;
+                    const time = Date.now() / 1000;
+                    for (let i = 0; i < h; i += 20) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, i + Math.sin(time + i) * 5);
+                        ctx.lineTo(w, i + Math.sin(time + i) * 5);
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = 'rgba(0, 255, 255, 0.5)';
+                    for(let i=0; i<30; i++) {
+                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*50, 2);
+                    }
+                }
+            },
+            {
+                id: 'synthwave',
+                name: 'Outrun',
+                fonts: ['https://fonts.googleapis.com/css2?family=Monoton&family=Montserrat:wght@400;700&display=swap'],
+                css: `
+                    :root { --bg-color: #2b003e; --text-color: #ff007f; --accent-color: #00e5ff; --secondary-color: #1a0026; --panel-bg: rgba(43,0,62,0.8); --font-main: 'Montserrat', sans-serif; --font-head: 'Monoton', cursive; }
+                    .btn { background: linear-gradient(90deg, #ff007f, #7a00ff); color: #fff; border: none; border-radius: 5px; box-shadow: 0 4px 15px rgba(255,0,127,0.5); font-weight: bold; }
+                    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,229,255,0.6); }
+                    .inp { background: #1a0026; border: 2px solid #ff007f; color: #00e5ff; border-radius: 5px; }
+                    .glass-panel { border-top: 4px solid #00e5ff; }
+                `,
+                phrases: { title: 'RETRO_OS 1984', sub: 'Cruising the Digital Highway', submit1: 'ENGAGE BOOST (Rank)', submit2: 'CHANGE TRACK (Show)' },
+                renderBg: (ctx, w, h) => {
+                    // Sunset gradient
+                    const grad = ctx.createLinearGradient(0, 0, 0, h/2);
+                    grad.addColorStop(0, '#2b003e');
+                    grad.addColorStop(1, '#ff007f');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h/2);
+
+                    // Sun
+                    ctx.beginPath();
+                    ctx.arc(w/2, h/2, 80, 0, Math.PI, true);
+                    ctx.fillStyle = '#ffcf00';
+                    ctx.fill();
+
+                    // Grid
+                    ctx.fillStyle = '#1a0026';
+                    ctx.fillRect(0, h/2, w, h/2);
+
+                    ctx.strokeStyle = '#00e5ff';
+                    ctx.lineWidth = 2;
+                    const time = Date.now() / 1000;
+                    ctx.beginPath();
+                    for(let i = -20; i <= 20; i++) {
+                        let x = w/2 + (i * 60);
+                        ctx.moveTo(w/2, h/2);
+                        ctx.lineTo(x + (x - w/2)*3, h);
+                    }
+                    let offset = (time * 30) % 30;
+                    for(let i = 0; i < 20; i++) {
+                        let y = h/2 + offset + (i*i*1.5);
+                        if(y < h) {
+                            ctx.moveTo(0, y);
+                            ctx.lineTo(w, y);
+                        }
+                    }
+                    ctx.stroke();
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #00ff41; --accent-color: #008f11; --secondary-color: #003b00; --panel-bg: rgba(0,10,0,0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: #003b00; color: #00ff41; border: 1px solid #008f11; box-shadow: 0 0 10px rgba(0,255,65,0.2); }
+                    .btn:hover { background: #008f11; color: #000; box-shadow: 0 0 15px rgba(0,255,65,0.6); }
+                    .inp { background: #000; border: 1px solid #00ff41; color: #00ff41; }
+                    .glass-panel { border: 1px solid #008f11; }
+                `,
+                phrases: { title: 'WAKE UP NEO', sub: 'Follow the White Rabbit', submit1: 'TAKE RED PILL (Rank)', submit2: 'ENTER MATRIX (Show)' },
+                initExtra: function() {
+                    this.drops = [];
+                    this.fontSize = 14;
+                    this.columns = Math.floor(window.innerWidth / this.fontSize);
+                    for(let x = 0; x < this.columns; x++) this.drops[x] = 1;
+                },
+                renderBg: function(ctx, w, h) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = '#0F0';
+                    ctx.font = this.fontSize + 'px monospace';
+
+                    if(!this.drops || this.drops.length !== Math.floor(w / this.fontSize)) {
+                         this.columns = Math.floor(w / this.fontSize);
+                         this.drops = [];
+                         for(let x = 0; x < this.columns; x++) this.drops[x] = 1;
+                    }
+
+                    for(let i = 0; i < this.drops.length; i++) {
+                        const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        ctx.fillText(text, i * this.fontSize, this.drops[i] * this.fontSize);
+                        if(this.drops[i] * this.fontSize > h && Math.random() > 0.975)
+                            this.drops[i] = 0;
+                        this.drops[i]++;
+                    }
+                }
+            },
+            {
+                id: 'space',
+                name: 'Deep Space',
+                fonts: ['https://fonts.googleapis.com/css2?family=Exo+2:wght@300;700&family=Quicksand:wght@300;500&display=swap'],
+                css: `
+                    :root { --bg-color: #020111; --text-color: #e0e0ff; --accent-color: #7b2cbf; --secondary-color: #10002b; --panel-bg: rgba(16,0,43,0.7); --font-main: 'Quicksand', sans-serif; --font-head: 'Exo 2', sans-serif; }
+                    .btn { background: rgba(123,44,191,0.3); color: #fff; border: 1px solid #7b2cbf; border-radius: 20px; backdrop-filter: blur(5px); }
+                    .btn:hover { background: #7b2cbf; box-shadow: 0 0 20px rgba(123,44,191,0.8); }
+                    .inp { background: rgba(255,255,255,0.05); border: none; border-bottom: 2px solid #7b2cbf; color: #fff; border-radius: 10px 10px 0 0; }
+                    .glass-panel { border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+                `,
+                phrases: { title: 'ORBITAL STATION', sub: 'Commencing Docking Sequence', submit1: 'INITIATE JUMP (Rank)', submit2: 'SCAN FREQUENCIES (Show)' },
+                initExtra: function() {
+                    this.stars = [];
+                    for(let i=0; i<200; i++) {
+                        this.stars.push({
+                            x: Math.random() * window.innerWidth,
+                            y: Math.random() * window.innerHeight,
+                            z: Math.random() * 2 + 0.1
+                        });
+                    }
+                },
+                renderBg: function(ctx, w, h) {
+                    ctx.fillStyle = '#020111';
+                    ctx.fillRect(0,0,w,h);
+
+                    if(!this.stars) return;
+
+                    ctx.fillStyle = '#fff';
+                    for(let i=0; i<this.stars.length; i++) {
+                        let star = this.stars[i];
+                        ctx.beginPath();
+                        ctx.arc(star.x, star.y, star.z, 0, Math.PI*2);
+                        ctx.fill();
+
+                        star.y += star.z * 0.5;
+                        if(star.y > h) {
+                            star.y = 0;
+                            star.x = Math.random() * w;
+                        }
+                    }
+                }
             }
         ];
 
@@ -404,15 +587,22 @@
         // ==========================================
         let currentTheme = null;
         let editMode = 'name';
+        let activeTyped = null;
 
         const apiMap = {
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
             about: { endpoint: 'setMyShortDescription', param: 'short_description', label: 'ABOUT (Bio)' },
-            photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
+            // Added explicit profile photo mode mapping for file uploads
+            photo: { endpoint: 'setChatPhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
         };
 
         window.onload = function() {
+            // Clean up previous theme extra if any
+            if(currentTheme && currentTheme.cleanupExtra) {
+                currentTheme.cleanupExtra();
+            }
+
             // 1. Pick Random Theme
             const rnd = Math.floor(Math.random() * themes.length);
             currentTheme = themes[rnd];
@@ -427,7 +617,8 @@
 
             // 4. Init Extra Features (like particles)
             if(currentTheme.initExtra) {
-                currentTheme.initExtra();
+                // We use setTimeout to ensure the DOM is fully updated before initializing extras
+                setTimeout(() => currentTheme.initExtra(), 0);
             }
 
             // 5. Start Canvas Animation
@@ -491,20 +682,22 @@
                 let res;
 
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    // Custom Profile Photo Upload Logic implementation
+                    const photoInput = document.getElementById('imageFile');
+                    const selectedFile = photoInput.files[0];
                     
-                    if (!file) {
-                        log('ERROR: Image file is required.', true);
+                    if (!selectedFile) {
+                        log('ERROR: No image file selected. Please select a file first.', true);
                         return;
                     }
 
-                    const formData = new FormData();
-                    formData.append('photo', file);
+                    // Create FormData with raw file as expected by Telegram API
+                    const tgFormData = new FormData();
+                    tgFormData.append('photo', selectedFile);
 
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
-                        body: formData
+                        body: tgFormData
                     });
 
                 } else {
@@ -530,35 +723,41 @@
                 if(data.ok) {
                     log('SUCCESS: Updated.', false);
                     log(JSON.stringify(data.result));
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'Cool',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: "Success! Updated successfully.",
+                        duration: 3000,
+                        close: true,
+                        gravity: "top",
+                        position: "right",
+                        style: {
+                            background: "linear-gradient(to right, #00b09b, #96c93d)",
+                        }
+                    }).showToast();
                 } else {
                     log(`API ERROR: ${data.description}`, true);
-                    Swal.fire({
-                        title: 'Error!',
-                        text: data.description,
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: `Error: ${data.description}`,
+                        duration: 4000,
+                        close: true,
+                        gravity: "top",
+                        position: "right",
+                        style: {
+                            background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+                        }
+                    }).showToast();
                 }
             } catch(e) {
                 log(`NET ERROR: ${e.message}`, true);
-                Swal.fire({
-                    title: 'Network Error!',
-                    text: e.message,
-                    icon: 'error',
-                    confirmButtonText: 'OK',
-                    background: 'var(--panel-bg)',
-                    color: 'var(--text-color)'
-                });
+                Toastify({
+                    text: `Network Error: ${e.message}`,
+                    duration: 4000,
+                    close: true,
+                    gravity: "top",
+                    position: "right",
+                    style: {
+                        background: "linear-gradient(to right, #ff0000, #990000)",
+                    }
+                }).showToast();
             }
         }
 
