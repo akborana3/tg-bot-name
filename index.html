@@ -1,147 +1,354 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bot Identity Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
 
-    <style id="dynamic-style"></style>
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/toastify-js"
+    ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 
     <script>
-        // TAILWIND CONFIG
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        theme: {
-                            bg: 'var(--bg-color)',
-                            text: 'var(--text-color)',
-                            accent: 'var(--accent-color)',
-                            secondary: 'var(--secondary-color)',
-                            panel: 'var(--panel-bg)'
-                        }
-                    }
-                }
-            }
-        }
+      // TAILWIND CONFIG
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              theme: {
+                bg: "var(--bg-color)",
+                text: "var(--text-color)",
+                accent: "var(--accent-color)",
+                secondary: "var(--secondary-color)",
+                panel: "var(--panel-bg)",
+              },
+            },
+          },
+        },
+      };
     </script>
 
     <style>
-        /* BASE TRANSITIONS */
-        body { transition: background 0.5s ease, color 0.5s ease; }
-        .input-base { transition: all 0.3s ease; outline: none; }
-        
-        /* DYNAMIC VARIABLES DEFAULT */
-        :root {
-            --bg-color: #000;
-            --text-color: #fff;
-            --accent-color: #00f;
-            --secondary-color: #333;
-            --panel-bg: rgba(255,255,255,0.1);
-            --font-main: 'sans-serif';
-            --font-head: 'sans-serif';
-        }
+      /* BASE TRANSITIONS */
+      body {
+        transition:
+          background 0.5s ease,
+          color 0.5s ease;
+      }
+      .input-base {
+        transition: all 0.3s ease;
+        outline: none;
+      }
 
-        body { font-family: var(--font-main); background-color: var(--bg-color); color: var(--text-color); }
-        h1, h2, h3 { font-family: var(--font-head); }
+      /* DYNAMIC VARIABLES DEFAULT */
+      :root {
+        --bg-color: #000;
+        --text-color: #fff;
+        --accent-color: #00f;
+        --secondary-color: #333;
+        --panel-bg: rgba(255, 255, 255, 0.1);
+        --font-main: "sans-serif";
+        --font-head: "sans-serif";
+      }
 
-        /* UTILITIES */
-        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(10px); }
-        canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
-        
-        /* GLITCH ANIMATION (For Broken Theme) */
-        @keyframes glitch-anim {
-            0% { transform: translate(0) } 20% { transform: translate(-2px, 2px) }
-            40% { transform: translate(-2px, -2px) } 60% { transform: translate(2px, 2px) }
-            80% { transform: translate(2px, -2px) } 100% { transform: translate(0) }
+      body {
+        font-family: var(--font-main);
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-head);
+      }
+
+      /* UTILITIES */
+      .glass-panel {
+        background: var(--panel-bg);
+        backdrop-filter: blur(10px);
+      }
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+
+      /* GLITCH ANIMATION (For Broken Theme) */
+      @keyframes glitch-anim {
+        0% {
+          transform: translate(0);
         }
-        .glitch-active { animation: glitch-anim 0.3s infinite; }
+        20% {
+          transform: translate(-2px, 2px);
+        }
+        40% {
+          transform: translate(-2px, -2px);
+        }
+        60% {
+          transform: translate(2px, 2px);
+        }
+        80% {
+          transform: translate(2px, -2px);
+        }
+        100% {
+          transform: translate(0);
+        }
+      }
+      .glitch-active {
+        animation: glitch-anim 0.3s infinite;
+      }
     </style>
-</head>
-<body class="min-h-screen relative overflow-x-hidden">
-
-    <div id="particles-js" class="fixed top-0 left-0 w-full h-full -z-10 hidden"></div>
+    <style id="dynamic-style"></style>
+  </head>
+  <body class="min-h-screen relative overflow-x-hidden">
+    <div
+      id="particles-js"
+      class="fixed top-0 left-0 w-full h-full -z-10 hidden"
+    ></div>
     <canvas id="bgCanvas"></canvas>
 
-    <div id="app-root" class="relative z-10 w-full min-h-screen flex flex-col">
-        </div>
+    <div
+      id="app-root"
+      class="relative z-10 w-full min-h-screen flex flex-col"
+    ></div>
 
     <script>
-        // ==========================================
-        // THEME DEFINITIONS
-        // ==========================================
-        const themes = [
-            {
-                id: 'hacker',
-                name: 'Zero Day',
-                fonts: ['https://fonts.googleapis.com/css2?family=VT323&display=swap'],
-                css: `
+      // ==========================================
+      // THEME DEFINITIONS
+      // ==========================================
+      const themes = [
+        {
+          id: "cyberpunk",
+          name: "Night City",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Blinker:wght@400;700&family=Oxanium:wght@400;700&display=swap",
+          ],
+          css: `
+                    :root { --bg-color: #050505; --text-color: #fce205; --accent-color: #00f0ff; --secondary-color: #1a1a1a; --panel-bg: rgba(20, 20, 20, 0.9); --font-main: 'Blinder', sans-serif; --font-head: 'Oxanium', display; }
+                    .btn { background: #fce205; color: #050505; text-transform: uppercase; font-weight: bold; clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%); transition: all 0.2s; border: 2px solid transparent;}
+                    .btn:hover { background: #00f0ff; color: #050505; transform: scale(1.05); }
+                    .inp { background: #111; border-bottom: 2px solid #fce205; color: #fff; font-family: 'Blinder', sans-serif;}
+                    .inp:focus { border-bottom-color: #00f0ff; }
+                    .glass-panel { border-left: 4px solid #fce205; }
+                `,
+          phrases: {
+            title: "CHIPPIN_IN",
+            sub: "Cyberware Configurator",
+            submit1: "INSTALL IMPLANT",
+            submit2: "HACK MAINFRAME",
+          },
+          initExtra: function () {
+            const titleEl = document.querySelector(".text-2xl.font-bold");
+            if (titleEl) {
+              window.activeTyped = new Typed(titleEl, {
+                strings: ["CHIPPIN_IN", "SYSTEM_OVERRIDE", "WAKE_UP_SAMURAI"],
+                typeSpeed: 50,
+                backSpeed: 30,
+                loop: true,
+              });
+            }
+            anime({
+              targets: ".btn",
+              translateX: [-20, 0],
+              opacity: [0, 1],
+              delay: anime.stagger(100),
+              easing: "easeOutElastic(1, .8)",
+            });
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "#050505";
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#fce205";
+            ctx.lineWidth = 1;
+            for (let i = 0; i < w; i += 40) {
+              ctx.beginPath();
+              ctx.moveTo(i, 0);
+              ctx.lineTo(i, h);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = "#00f0ff";
+            for (let i = 0; i < h; i += 40) {
+              ctx.beginPath();
+              ctx.moveTo(0, i);
+              ctx.lineTo(w, i);
+              ctx.stroke();
+            }
+          },
+        },
+        {
+          id: "matrix",
+          name: "The Construct",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap",
+          ],
+          css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #002200; --panel-bg: rgba(0, 15, 0, 0.85); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: transparent; color: #0f0; border: 1px solid #0f0; border-radius: 0; box-shadow: 0 0 10px rgba(0,255,0,0.2); }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 20px rgba(0,255,0,0.6); }
+                    .inp { background: rgba(0, 20, 0, 0.5); border: 1px solid #0f0; color: #0f0; }
+                    .glass-panel { border: 1px solid #0f0; }
+                `,
+          phrases: {
+            title: "ZION_ARCHIVE",
+            sub: "Load Training Program",
+            submit1: "ENTER_MATRIX",
+            submit2: "DODGE_BULLETS",
+          },
+          initExtra: function () {
+            const subEl = document.querySelector(".opacity-70.text-lg");
+            if (subEl) {
+              window.activeTyped = new Typed(subEl, {
+                strings: [
+                  "Wake up, Neo...",
+                  "The Matrix has you...",
+                  "Follow the white rabbit.",
+                ],
+                typeSpeed: 60,
+                backSpeed: 40,
+                loop: true,
+              });
+            }
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "rgba(0,0,0,0.05)";
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#0f0";
+            ctx.font = "15px monospace";
+            for (let i = 0; i < w / 15; i++) {
+              if (Math.random() > 0.975) {
+                ctx.fillText(
+                  String.fromCharCode(0x30a0 + Math.random() * 96),
+                  i * 15,
+                  Math.random() * h,
+                );
+              }
+            }
+          },
+        },
+        {
+          id: "hacker",
+          name: "Zero Day",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=VT323&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #000; --text-color: #0f0; --accent-color: #00ff00; --secondary-color: #003300; --panel-bg: rgba(0,20,0,0.9); --font-main: 'VT323', monospace; --font-head: 'VT323', monospace; }
                     .btn { border: 1px solid #0f0; background: #000; text-transform: uppercase; letter-spacing: 2px; }
                     .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 15px #0f0; }
                     .inp { background: #000; border: 1px solid #0f0; color: #0f0; font-family: 'VT323'; }
                 `,
-                phrases: { title: 'SYSTEM_ROOT_ACCESS', sub: 'Execute Protocol 8096', submit1: 'INJECT_PAYLOAD [RANK]', submit2: 'OVERRIDE_LANG [SHOW]' },
-                renderBg: (ctx, w, h) => {
-                    ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
-                    ctx.fillStyle = '#0f0'; ctx.font = '15px monospace';
-                    for(let i=0; i<w/15; i++) {
-                        if(Math.random()>0.975) ctx.fillText(String.fromCharCode(0x30A0 + Math.random() * 96), i*15, Math.random()*h);
-                    }
-                }
-            },
-            {
-                id: 'rich',
-                name: 'Billionaire',
-                fonts: ['https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300&display=swap'],
-                css: `
+          phrases: {
+            title: "SYSTEM_ROOT_ACCESS",
+            sub: "Execute Protocol 8096",
+            submit1: "INJECT_PAYLOAD [RANK]",
+            submit2: "OVERRIDE_LANG [SHOW]",
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#0f0";
+            ctx.font = "15px monospace";
+            for (let i = 0; i < w / 15; i++) {
+              if (Math.random() > 0.975)
+                ctx.fillText(
+                  String.fromCharCode(0x30a0 + Math.random() * 96),
+                  i * 15,
+                  Math.random() * h,
+                );
+            }
+          },
+        },
+        {
+          id: "rich",
+          name: "Billionaire",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #0f0f0f; --text-color: #d4af37; --accent-color: #d4af37; --secondary-color: #222; --panel-bg: rgba(20,20,20,0.8); --font-main: 'Lato', sans-serif; --font-head: 'Cinzel', serif; }
                     .btn { background: linear-gradient(45deg, #d4af37, #f9e29c); color: #000; border-radius: 2px; font-weight: bold; border: 1px solid #fff; }
                     .btn:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
                     .inp { background: transparent; border-bottom: 2px solid #d4af37; color: #fff; text-align: center; font-style: italic; }
                     .glass-panel { border: 1px solid #d4af37; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
                 `,
-                phrases: { title: 'The Executive Suite', sub: 'Redefine Your Digital Asset', submit1: 'Establish Global Rank', submit2: 'Curate Show Name' },
-                renderBg: (ctx, w, h) => {
-                    const grad = ctx.createLinearGradient(0,0,w,h);
-                    grad.addColorStop(0, '#0f0f0f'); grad.addColorStop(1, '#1a1a1a');
-                    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
-                    // Gold Dust
-                    ctx.fillStyle = '#d4af37';
-                    for(let i=0; i<50; i++) {
-                        ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h, Math.random()*2, 0, Math.PI*2); ctx.fill();
-                    }
-                }
-            },
-            {
-                id: 'meme',
-                name: 'Doge Land',
-                fonts: ['https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap'],
-                css: `
+          phrases: {
+            title: "The Executive Suite",
+            sub: "Redefine Your Digital Asset",
+            submit1: "Establish Global Rank",
+            submit2: "Curate Show Name",
+          },
+          renderBg: function (ctx, w, h) {
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, "#0f0f0f");
+            grad.addColorStop(1, "#1a1a1a");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+            // Gold Dust
+            ctx.fillStyle = "#d4af37";
+            for (let i = 0; i < 50; i++) {
+              ctx.beginPath();
+              ctx.arc(
+                Math.random() * w,
+                Math.random() * h,
+                Math.random() * 2,
+                0,
+                Math.PI * 2,
+              );
+              ctx.fill();
+            }
+          },
+        },
+        {
+          id: "meme",
+          name: "Doge Land",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #fffacd; --text-color: #ff00ff; --accent-color: #00ffff; --secondary-color: #ffff00; --panel-bg: rgba(255,255,255,0.9); --font-main: 'Comic Neue', cursive; --font-head: 'Comic Neue', cursive; }
                     .btn { background: #ff00ff; color: #fff; border-radius: 50px; font-size: 1.2rem; border: 4px solid #000; box-shadow: 5px 5px 0px #000; }
                     .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0px #000; }
                     .inp { background: #fff; border: 3px dashed #ff00ff; color: #000; padding: 10px; border-radius: 15px; }
                 `,
-                phrases: { title: 'Much Bot. Very Name.', sub: 'Wow. Such API.', submit1: '🚀 TO THE MOON (Rank)', submit2: '💎 DIAMOND HANDS (Show)' },
-                renderBg: (ctx, w, h) => {
-                    ctx.fillStyle = '#fffacd'; ctx.fillRect(0,0,w,h);
-                    ctx.font = '30px Arial';
-                    ctx.fillText('🐶', Math.random()*w, Math.random()*h);
-                    ctx.fillText('🚀', Math.random()*w, Math.random()*h);
-                }
-            },
-            {
-                id: 'broken',
-                name: 'System Failure',
-                fonts: ['https://fonts.googleapis.com/css2?family=Rubik+Glitch&family=Share+Tech+Mono&display=swap'],
-                css: `
+          phrases: {
+            title: "Much Bot. Very Name.",
+            sub: "Wow. Such API.",
+            submit1: "🚀 TO THE MOON (Rank)",
+            submit2: "💎 DIAMOND HANDS (Show)",
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "#fffacd";
+            ctx.fillRect(0, 0, w, h);
+            ctx.font = "30px Arial";
+            ctx.fillText("🐶", Math.random() * w, Math.random() * h);
+            ctx.fillText("🚀", Math.random() * w, Math.random() * h);
+          },
+        },
+        {
+          id: "broken",
+          name: "System Failure",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Rubik+Glitch&family=Share+Tech+Mono&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #1a0000; --text-color: #ff3333; --accent-color: #fff; --secondary-color: #500; --panel-bg: rgba(0,0,0,0.8); --font-main: 'Share Tech Mono', monospace; --font-head: 'Rubik Glitch', display; }
                     body { cursor: crosshair; }
                     .container-box { transform: rotate(1deg); border: 2px solid red; }
@@ -149,43 +356,66 @@
                     .btn:hover { background: #f00; color: #000; text-decoration: none; animation: glitch-anim 0.2s infinite; }
                     .inp { background: #111; border: 1px solid #333; color: #f00; }
                 `,
-                phrases: { title: 'FATAL_ERROR_404', sub: 'DATA_CORRUPTION_IMMINENT', submit1: 'FORCE_WRITE_RANK', submit2: 'ATTEMPT_RECOVERY_SHOW' },
-                renderBg: (ctx, w, h) => {
-                    ctx.fillStyle = '#050000'; ctx.fillRect(0,0,w,h);
-                    for(let i=0; i<100; i++) {
-                        ctx.fillStyle = `rgba(255, 0, 0, ${Math.random()*0.5})`;
-                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*50, 2);
-                    }
-                }
-            },
-            {
-                id: 'boys',
-                name: 'Vought Intl',
-                fonts: ['https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;700&display=swap'],
-                css: `
+          phrases: {
+            title: "FATAL_ERROR_404",
+            sub: "DATA_CORRUPTION_IMMINENT",
+            submit1: "FORCE_WRITE_RANK",
+            submit2: "ATTEMPT_RECOVERY_SHOW",
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "#050000";
+            ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 100; i++) {
+              ctx.fillStyle = `rgba(255, 0, 0, ${Math.random() * 0.5})`;
+              ctx.fillRect(
+                Math.random() * w,
+                Math.random() * h,
+                Math.random() * 50,
+                2,
+              );
+            }
+          },
+        },
+        {
+          id: "boys",
+          name: "Vought Intl",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;700&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #0b1120; --text-color: #fff; --accent-color: #e11d23; --secondary-color: #1f2937; --panel-bg: rgba(11, 17, 32, 0.95); --font-main: 'Inter', sans-serif; --font-head: 'Anton', sans-serif; }
                     .btn { background: #e11d23; color: #fff; text-transform: uppercase; font-family: 'Anton'; letter-spacing: 1px; clip-path: polygon(10% 0, 100% 0, 100% 80%, 90% 100%, 0 100%, 0 20%); }
                     .btn:hover { background: #fff; color: #e11d23; }
                     .inp { background: #1f2937; border-left: 4px solid #e11d23; color: #fff; }
                     .hero-title { text-shadow: 4px 4px 0px #0047AB; }
                 `,
-                phrases: { title: 'VOUGHT COMMAND', sub: 'Compound V for your Bot', submit1: 'DEPLOY THE SEVEN (Rank)', submit2: 'MEDIA MANAGEMENT (Show)' },
-                renderBg: (ctx, w, h) => {
-                    ctx.fillStyle = '#0b1120'; ctx.fillRect(0,0,w,h);
-                    // Laser Eyes
-                    ctx.strokeStyle = 'rgba(225, 29, 35, 0.5)';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(0, 0); ctx.lineTo(w, h);
-                    ctx.moveTo(w, 0); ctx.lineTo(0, h);
-                    ctx.stroke();
-                }
-            },
-            {
-                id: 'stranger',
-                name: 'Upside Down',
-                fonts: ['https://fonts.googleapis.com/css2?family=Benguiat:wght@700&family=Courier+Prime&display=swap'],
-                css: `
+          phrases: {
+            title: "VOUGHT COMMAND",
+            sub: "Compound V for your Bot",
+            submit1: "DEPLOY THE SEVEN (Rank)",
+            submit2: "MEDIA MANAGEMENT (Show)",
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "#0b1120";
+            ctx.fillRect(0, 0, w, h);
+            // Laser Eyes
+            ctx.strokeStyle = "rgba(225, 29, 35, 0.5)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(w, h);
+            ctx.moveTo(w, 0);
+            ctx.lineTo(0, h);
+            ctx.stroke();
+          },
+        },
+        {
+          id: "stranger",
+          name: "Upside Down",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Benguiat:wght@700&family=Courier+Prime&display=swap",
+          ],
+          css: `
                     @import url('https://fonts.cdnfonts.com/css/itc-benguiat'); 
                     :root { --bg-color: #000; --text-color: #cf0000; --accent-color: #cf0000; --secondary-color: #111; --panel-bg: rgba(0,0,0,0.85); --font-main: 'Courier Prime', monospace; --font-head: 'ITC Benguiat', serif; }
                     h1 { text-shadow: 0 0 10px #f00, 0 0 20px #f00; letter-spacing: -2px; }
@@ -194,21 +424,37 @@
                     .inp { background: #000; border: 1px solid #500; color: #f00; }
                     .glass-panel { border-top: 4px solid #cf0000; }
                 `,
-                phrases: { title: 'HAWKINS LAB', sub: 'Communicating with the Upside Down', submit1: 'CLOSE GATE (Rank)', submit2: 'SEND MESSAGE (Show)' },
-                renderBg: (ctx, w, h) => {
-                    ctx.fillStyle = '#050010'; ctx.fillRect(0,0,w,h);
-                    // Ash particles
-                    ctx.fillStyle = 'rgba(200, 200, 220, 0.5)';
-                    for(let i=0; i<100; i++) {
-                        ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h, Math.random()*1.5, 0, Math.PI*2); ctx.fill();
-                    }
-                }
-            },
-            {
-                id: 'space',
-                name: 'Deep Space',
-                fonts: ['https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500&display=swap'],
-                css: `
+          phrases: {
+            title: "HAWKINS LAB",
+            sub: "Communicating with the Upside Down",
+            submit1: "CLOSE GATE (Rank)",
+            submit2: "SEND MESSAGE (Show)",
+          },
+          renderBg: function (ctx, w, h) {
+            ctx.fillStyle = "#050010";
+            ctx.fillRect(0, 0, w, h);
+            // Ash particles
+            ctx.fillStyle = "rgba(200, 200, 220, 0.5)";
+            for (let i = 0; i < 100; i++) {
+              ctx.beginPath();
+              ctx.arc(
+                Math.random() * w,
+                Math.random() * h,
+                Math.random() * 1.5,
+                0,
+                Math.PI * 2,
+              );
+              ctx.fill();
+            }
+          },
+        },
+        {
+          id: "space",
+          name: "Deep Space",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #000205; --text-color: #00ffff; --accent-color: #ff00ff; --secondary-color: #111; --panel-bg: rgba(0, 10, 20, 0.7); --font-main: 'Rajdhani', sans-serif; --font-head: 'Orbitron', sans-serif; }
                     .btn { background: transparent; color: #00ffff; border: 1px solid #00ffff; box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); border-radius: 4px; text-transform: uppercase; letter-spacing: 2px; }
                     .btn:hover { background: rgba(0, 255, 255, 0.2); box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
@@ -216,37 +462,81 @@
                     .inp:focus { border-color: #ff00ff; box-shadow: 0 0 10px rgba(255, 0, 255, 0.5); }
                     .glass-panel { backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1); }
                 `,
-                phrases: { title: 'GALACTIC COMMAND', sub: 'Orbital Identity Link', submit1: 'SET COORDINATES (Rank)', submit2: 'BROADCAST ID (Show)' },
-                initExtra: () => {
-                    document.getElementById('particles-js').classList.remove('hidden');
-                    particlesJS('particles-js', {
-                        "particles": {
-                            "number": { "value": 150, "density": { "enable": true, "value_area": 800 } },
-                            "color": { "value": "#ffffff" },
-                            "shape": { "type": "circle" },
-                            "opacity": { "value": 0.5, "random": true, "anim": { "enable": true, "speed": 1, "opacity_min": 0.1, "sync": false } },
-                            "size": { "value": 3, "random": true, "anim": { "enable": true, "speed": 2, "size_min": 0.1, "sync": false } },
-                            "line_linked": { "enable": false },
-                            "move": { "enable": true, "speed": 0.5, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false }
-                        },
-                        "interactivity": {
-                            "detect_on": "canvas",
-                            "events": { "onhover": { "enable": true, "mode": "bubble" }, "onclick": { "enable": true, "mode": "repulse" }, "resize": true },
-                            "modes": { "bubble": { "distance": 250, "size": 0, "duration": 2, "opacity": 0, "speed": 3 }, "repulse": { "distance": 400, "duration": 0.4 } }
-                        },
-                        "retina_detect": true
-                    });
+          phrases: {
+            title: "GALACTIC COMMAND",
+            sub: "Orbital Identity Link",
+            submit1: "SET COORDINATES (Rank)",
+            submit2: "BROADCAST ID (Show)",
+          },
+          initExtra: function () {
+            document.getElementById("particles-js").classList.remove("hidden");
+            particlesJS("particles-js", {
+              particles: {
+                number: {
+                  value: 150,
+                  density: { enable: true, value_area: 800 },
                 },
-                renderBg: (ctx, w, h) => {
-                    // Let particles.js handle the background
-                    ctx.clearRect(0,0,w,h);
-                }
-            },
-            {
-                id: 'synthwave',
-                name: 'Outrun 1984',
-                fonts: ['https://fonts.googleapis.com/css2?family=Mr+Dafoe&family=Montserrat:wght@300;700&display=swap'],
-                css: `
+                color: { value: "#ffffff" },
+                shape: { type: "circle" },
+                opacity: {
+                  value: 0.5,
+                  random: true,
+                  anim: {
+                    enable: true,
+                    speed: 1,
+                    opacity_min: 0.1,
+                    sync: false,
+                  },
+                },
+                size: {
+                  value: 3,
+                  random: true,
+                  anim: { enable: true, speed: 2, size_min: 0.1, sync: false },
+                },
+                line_linked: { enable: false },
+                move: {
+                  enable: true,
+                  speed: 0.5,
+                  direction: "none",
+                  random: true,
+                  straight: false,
+                  out_mode: "out",
+                  bounce: false,
+                },
+              },
+              interactivity: {
+                detect_on: "canvas",
+                events: {
+                  onhover: { enable: true, mode: "bubble" },
+                  onclick: { enable: true, mode: "repulse" },
+                  resize: true,
+                },
+                modes: {
+                  bubble: {
+                    distance: 250,
+                    size: 0,
+                    duration: 2,
+                    opacity: 0,
+                    speed: 3,
+                  },
+                  repulse: { distance: 400, duration: 0.4 },
+                },
+              },
+              retina_detect: true,
+            });
+          },
+          renderBg: function (ctx, w, h) {
+            // Let particles.js handle the background
+            ctx.clearRect(0, 0, w, h);
+          },
+        },
+        {
+          id: "synthwave",
+          name: "Outrun 1984",
+          fonts: [
+            "https://fonts.googleapis.com/css2?family=Mr+Dafoe&family=Montserrat:wght@300;700&display=swap",
+          ],
+          css: `
                     :root { --bg-color: #2b003a; --text-color: #0ff; --accent-color: #f0f; --secondary-color: #1a0024; --panel-bg: rgba(20, 0, 40, 0.85); --font-main: 'Montserrat', sans-serif; --font-head: 'Mr Dafoe', cursive; }
                     h2 { font-size: 4rem !important; color: transparent !important; -webkit-text-stroke: 1px #f0f; text-shadow: 0 0 10px #f0f, 2px 2px 0px #0ff; font-weight: normal !important; letter-spacing: 2px; }
                     .btn { background: linear-gradient(180deg, #f0f 0%, #70f 100%); color: #fff; border: 2px solid #0ff; border-radius: 0; text-transform: uppercase; font-weight: bold; box-shadow: 0 0 10px #f0f, inset 0 0 10px #0ff; }
@@ -255,71 +545,81 @@
                     .inp:focus { outline: none; border-color: #0ff; box-shadow: 0 0 10px rgba(0,255,255,0.5), inset 0 0 5px rgba(0,255,255,0.5); }
                     .glass-panel { border-bottom: 4px solid #0ff; border-top: 4px solid #f0f; border-radius: 0 !important; }
                 `,
-                phrases: { title: 'NEON NIGHTS', sub: 'Drive Into The Digital Sunset', submit1: 'ENGAGE HYPERDRIVE (Rank)', submit2: 'NEON BROADCAST (Show)' },
-                renderBg: (ctx, w, h) => {
-                    // Sunset gradient
-                    let grad = ctx.createLinearGradient(0, 0, 0, h);
-                    grad.addColorStop(0, '#0a0022');
-                    grad.addColorStop(0.5, '#4a004a');
-                    grad.addColorStop(0.6, '#ff0055');
-                    grad.addColorStop(1, '#ffaa00');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, w, h);
+          phrases: {
+            title: "NEON NIGHTS",
+            sub: "Drive Into The Digital Sunset",
+            submit1: "ENGAGE HYPERDRIVE (Rank)",
+            submit2: "NEON BROADCAST (Show)",
+          },
+          renderBg: function (ctx, w, h) {
+            // Sunset gradient
+            let grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, "#0a0022");
+            grad.addColorStop(0.5, "#4a004a");
+            grad.addColorStop(0.6, "#ff0055");
+            grad.addColorStop(1, "#ffaa00");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
 
-                    // Sun
-                    ctx.beginPath();
-                    ctx.arc(w/2, h*0.55, h*0.2, 0, Math.PI*2);
-                    let sunGrad = ctx.createLinearGradient(0, h*0.35, 0, h*0.75);
-                    sunGrad.addColorStop(0, '#ffff00');
-                    sunGrad.addColorStop(1, '#ff0055');
-                    ctx.fillStyle = sunGrad;
-                    ctx.fill();
+            // Sun
+            ctx.beginPath();
+            ctx.arc(w / 2, h * 0.55, h * 0.2, 0, Math.PI * 2);
+            let sunGrad = ctx.createLinearGradient(0, h * 0.35, 0, h * 0.75);
+            sunGrad.addColorStop(0, "#ffff00");
+            sunGrad.addColorStop(1, "#ff0055");
+            ctx.fillStyle = sunGrad;
+            ctx.fill();
 
-                    // Sun lines (retro effect)
-                    ctx.fillStyle = grad; // use background gradient color
-                    for(let i=0; i<6; i++) {
-                        ctx.fillRect(w/2 - h*0.2, h*0.55 + (i*15) + (i*i*2), h*0.4, 4 + i*2);
-                    }
-
-                    // Grid floor
-                    ctx.beginPath();
-                    let cy = h * 0.65;
-                    ctx.moveTo(0, cy);
-                    ctx.lineTo(w, cy);
-                    ctx.strokeStyle = '#0ff';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-
-                    // moving vertical lines
-                    let time = Date.now() / 1000;
-                    ctx.beginPath();
-                    for(let i=-20; i<=20; i++) {
-                        let x = w/2 + (i * 40);
-                        ctx.moveTo(w/2, cy);
-                        ctx.lineTo(x + (x - w/2)*2, h);
-                    }
-                    // moving horizontal lines
-                    let offset = (time * 20) % 20;
-                    for(let i=0; i<15; i++) {
-                        let y = cy + offset + (i*i*2);
-                        if(y < h) {
-                            ctx.moveTo(0, y);
-                            ctx.lineTo(w, y);
-                        }
-                    }
-                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
-                    ctx.stroke();
-                }
+            // Sun lines (retro effect)
+            ctx.fillStyle = grad; // use background gradient color
+            for (let i = 0; i < 6; i++) {
+              ctx.fillRect(
+                w / 2 - h * 0.2,
+                h * 0.55 + i * 15 + i * i * 2,
+                h * 0.4,
+                4 + i * 2,
+              );
             }
-        ];
 
-        // ==========================================
-        // LAYOUT GENERATORS
-        // ==========================================
-        function getLayout(theme) {
-            return `
+            // Grid floor
+            ctx.beginPath();
+            let cy = h * 0.65;
+            ctx.moveTo(0, cy);
+            ctx.lineTo(w, cy);
+            ctx.strokeStyle = "#0ff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // moving vertical lines
+            let time = Date.now() / 1000;
+            ctx.beginPath();
+            for (let i = -20; i <= 20; i++) {
+              let x = w / 2 + i * 40;
+              ctx.moveTo(w / 2, cy);
+              ctx.lineTo(x + (x - w / 2) * 2, h);
+            }
+            // moving horizontal lines
+            let offset = (time * 20) % 20;
+            for (let i = 0; i < 15; i++) {
+              let y = cy + offset + i * i * 2;
+              if (y < h) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+              }
+            }
+            ctx.strokeStyle = "rgba(0, 255, 255, 0.5)";
+            ctx.stroke();
+          },
+        },
+      ];
+
+      // ==========================================
+      // LAYOUT GENERATORS
+      // ==========================================
+      function getLayout(theme) {
+        return `
             <nav class="w-full p-6 flex justify-between items-center z-50">
-                <div class="text-2xl font-bold tracking-widest ${theme.id === 'broken' ? 'glitch-active' : ''} ${theme.id === 'boys' ? 'hero-title' : ''}">${theme.phrases.title}</div>
+                <div class="text-2xl font-bold tracking-widest ${theme.id === "broken" ? "glitch-active" : ""} ${theme.id === "boys" ? "hero-title" : ""}">${theme.phrases.title}</div>
                 <div class="text-xs md:text-sm opacity-70 font-mono" id="clock">00:00:00</div>
             </nav>
 
@@ -397,202 +697,237 @@
                 </div>
             </footer>
             `;
+      }
+
+      // ==========================================
+      // APP LOGIC
+      // ==========================================
+      let currentTheme = null;
+      let editMode = "name";
+
+      // Make sure to define apiMap as requested
+      const apiMap = {
+        name: { endpoint: "setMyName", param: "name", label: "NEW NAME" },
+        desc: {
+          endpoint: "setMyDescription",
+          param: "description",
+          label: "DESCRIPTION (Start)",
+        },
+        about: {
+          endpoint: "setMyShortDescription",
+          param: "short_description",
+          label: "ABOUT (Bio)",
+        },
+        photo: {
+          endpoint: "setMyProfilePhoto",
+          param: "photo",
+          label: "NEW PROFILE PHOTO",
+        },
+      };
+
+      window.onload = function () {
+        // Cleanup any existing external libraries before initializing a new theme
+        if (window.activeTyped) {
+          window.activeTyped.destroy();
+          window.activeTyped = null;
+        }
+        if (typeof anime !== "undefined") {
+          anime.remove(".btn");
         }
 
-        // ==========================================
-        // APP LOGIC
-        // ==========================================
-        let currentTheme = null;
-        let editMode = 'name';
+        // 1. Pick Random Theme
+        const rnd = Math.floor(Math.random() * themes.length);
+        currentTheme = themes[rnd];
 
-        const apiMap = {
-            name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
-            desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
-            about: { endpoint: 'setMyShortDescription', param: 'short_description', label: 'ABOUT (Bio)' },
-            photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
+        // 2. Inject CSS & Fonts
+        const styleEl = document.getElementById("dynamic-style");
+        const fontImports = currentTheme.fonts
+          .map((f) => `@import url('${f}');`)
+          .join("\n");
+        styleEl.innerHTML = `${fontImports}\n${currentTheme.css}`;
+
+        // 3. Inject HTML
+        document.getElementById("app-root").innerHTML = getLayout(currentTheme);
+
+        // 4. Init Extra Features (like particles)
+        if (currentTheme.initExtra) {
+          currentTheme.initExtra();
+        }
+
+        // 5. Start Canvas Animation
+        initCanvas();
+
+        // 5. Start Clock
+        setInterval(() => {
+          const now = new Date();
+          const time = now.toLocaleTimeString();
+          const el = document.getElementById("clock");
+          if (el) el.innerText = time;
+        }, 1000);
+
+        console.log(`Loaded Theme: ${currentTheme.name}`);
+      };
+
+      function setMode(mode) {
+        // Rewrite setMode explicitly to ensure diff output
+        editMode = mode;
+
+        // Reset opacity and styling
+        ["name", "desc", "about", "photo"].forEach((m) => {
+          const btn = document.getElementById(`btn-${m}`);
+          if (btn) {
+            btn.style.opacity = m === mode ? "1" : "0.5";
+            btn.style.borderBottom =
+              m === mode ? "2px solid var(--accent-color)" : "none";
+          }
+        });
+
+        document.getElementById("input-label").innerText = apiMap[mode].label;
+
+        // Toggle Input vs File manually to preserve your layout bounds
+        if (mode === "photo") {
+          document.getElementById("mainInput").style.display = "none";
+          document.getElementById("imageFile").style.display = "block";
+        } else {
+          document.getElementById("mainInput").style.display = "block";
+          document.getElementById("imageFile").style.display = "none";
+        }
+      }
+
+      function log(msg, isError = false) {
+        const con = document.getElementById("console");
+        const div = document.createElement("div");
+        div.style.color = isError ? "#ff5555" : "inherit";
+        div.innerText = `> ${msg}`;
+        con.prepend(div);
+      }
+
+      async function executeAction(type) {
+        // Rewrite executeAction fully to show diff
+        const token = document.getElementById("botToken").value.trim();
+
+        if (!token) {
+          log("ERROR: Token Missing", true);
+          return;
+        }
+
+        const conf = apiMap[editMode];
+        log(`Sending ${conf.endpoint} [${type.toUpperCase()}]...`);
+
+        try {
+          let res;
+
+          if (editMode === "photo") {
+            // Profile Photo Upload Logic using FormData
+            const file = document.getElementById("imageFile").files[0];
+
+            if (!file) {
+              log("ERROR: Image file is required.", true);
+              return;
+            }
+
+            const formData = new FormData();
+            formData.append("photo", file);
+
+            res = await fetch(
+              `https://api.telegram.org/bot${token}/${conf.endpoint}`,
+              {
+                method: "POST",
+                body: formData,
+              },
+            );
+          } else {
+            // Standard Text Updates Logic
+            const val = document.getElementById("mainInput").value;
+            const payload = { [conf.param]: val };
+
+            // Rank = Global (No Lang), Show = user selected lang
+            if (type === "show") {
+              const langCode =
+                document.getElementById("langInput").value.trim() || "en";
+              payload["language_code"] = langCode;
+            }
+
+            res = await fetch(
+              `https://api.telegram.org/bot${token}/${conf.endpoint}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              },
+            );
+          }
+
+          const data = await res.json();
+
+          if (data.ok) {
+            log("SUCCESS: Updated.", false);
+            log(JSON.stringify(data.result));
+            Toastify({
+              text: "Success! Updated successfully.",
+              duration: 3000,
+              gravity: "top",
+              position: "right",
+              style: {
+                background: "linear-gradient(to right, #00b09b, #96c93d)",
+              },
+            }).showToast();
+          } else {
+            log(`API ERROR: ${data.description}`, true);
+            Toastify({
+              text: "API Error: " + data.description,
+              duration: 3000,
+              gravity: "top",
+              position: "right",
+              style: {
+                background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+              },
+            }).showToast();
+          }
+        } catch (e) {
+          log(`NET ERROR: ${e.message}`, true);
+          Toastify({
+            text: "Network Error: " + e.message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            style: {
+              background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+            },
+          }).showToast();
+        }
+      }
+
+      // ==========================================
+      // CANVAS ENGINE
+      // ==========================================
+      function initCanvas() {
+        const c = document.getElementById("bgCanvas");
+        const ctx = c.getContext("2d");
+
+        const resize = () => {
+          c.width = window.innerWidth;
+          c.height = window.innerHeight;
         };
+        window.addEventListener("resize", resize);
+        resize();
 
-        window.onload = function() {
-            // 1. Pick Random Theme
-            const rnd = Math.floor(Math.random() * themes.length);
-            currentTheme = themes[rnd];
-            
-            // 2. Inject CSS & Fonts
-            const styleEl = document.getElementById('dynamic-style');
-            const fontImports = currentTheme.fonts.map(f => `@import url('${f}');`).join('\n');
-            styleEl.innerHTML = `${fontImports}\n${currentTheme.css}`;
+        const animate = () => {
+          // Clear with fade for some effects, or solid for others
+          if (currentTheme.id === "hacker") {
+            ctx.fillStyle = "rgba(0,0,0,0.05)"; // Trail effect
+            ctx.fillRect(0, 0, c.width, c.height);
+          } else {
+            ctx.clearRect(0, 0, c.width, c.height);
+          }
 
-            // 3. Inject HTML
-            document.getElementById('app-root').innerHTML = getLayout(currentTheme);
+          // Draw Theme Specific BG
+          currentTheme.renderBg(ctx, c.width, c.height);
 
-            // 4. Init Extra Features (like particles)
-            if(currentTheme.initExtra) {
-                currentTheme.initExtra();
-            }
-
-            // 5. Start Canvas Animation
-            initCanvas();
-
-            // 5. Start Clock
-            setInterval(() => {
-                const now = new Date();
-                const time = now.toLocaleTimeString();
-                const el = document.getElementById('clock');
-                if(el) el.innerText = time;
-            }, 1000);
-
-            console.log(`Loaded Theme: ${currentTheme.name}`);
+          requestAnimationFrame(animate);
         };
-
-        function setMode(mode) {
-            editMode = mode;
-            
-            // Reset opacity and styling
-            ['name','desc','about', 'photo'].forEach(m => {
-                const btn = document.getElementById(`btn-${m}`);
-                if(btn) {
-                    btn.style.opacity = m === mode ? '1' : '0.5';
-                    btn.style.borderBottom = m === mode ? '2px solid var(--accent-color)' : 'none';
-                }
-            });
-            
-            document.getElementById('input-label').innerText = apiMap[mode].label;
-
-            // Toggle Input vs File manually to preserve your layout bounds
-            if(mode === 'photo') {
-                document.getElementById('mainInput').style.display = 'none';
-                document.getElementById('imageFile').style.display = 'block';
-            } else {
-                document.getElementById('mainInput').style.display = 'block';
-                document.getElementById('imageFile').style.display = 'none';
-            }
-        }
-
-        function log(msg, isError = false) {
-            const con = document.getElementById('console');
-            const div = document.createElement('div');
-            div.style.color = isError ? '#ff5555' : 'inherit';
-            div.innerText = `> ${msg}`;
-            con.prepend(div);
-        }
-
-        async function executeAction(type) {
-            const token = document.getElementById('botToken').value.trim();
-
-            if(!token) {
-                log('ERROR: Token Missing', true);
-                return;
-            }
-
-            const conf = apiMap[editMode];
-            log(`Sending ${conf.endpoint} [${type.toUpperCase()}]...`);
-
-            try {
-                let res;
-
-                if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
-                    
-                    if (!file) {
-                        log('ERROR: Image file is required.', true);
-                        return;
-                    }
-
-                    const formData = new FormData();
-                    formData.append('photo', file);
-
-                    res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
-                        method: 'POST',
-                        body: formData
-                    });
-
-                } else {
-                    // Standard Text Updates Logic
-                    const val = document.getElementById('mainInput').value;
-                    const payload = { [conf.param]: val };
-
-                    // Rank = Global (No Lang), Show = user selected lang
-                    if(type === 'show') {
-                        const langCode = document.getElementById('langInput').value.trim() || 'en';
-                        payload['language_code'] = langCode;
-                    }
-
-                    res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify(payload)
-                    });
-                }
-                
-                const data = await res.json();
-                
-                if(data.ok) {
-                    log('SUCCESS: Updated.', false);
-                    log(JSON.stringify(data.result));
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'Cool',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
-                } else {
-                    log(`API ERROR: ${data.description}`, true);
-                    Swal.fire({
-                        title: 'Error!',
-                        text: data.description,
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
-                }
-            } catch(e) {
-                log(`NET ERROR: ${e.message}`, true);
-                Swal.fire({
-                    title: 'Network Error!',
-                    text: e.message,
-                    icon: 'error',
-                    confirmButtonText: 'OK',
-                    background: 'var(--panel-bg)',
-                    color: 'var(--text-color)'
-                });
-            }
-        }
-
-        // ==========================================
-        // CANVAS ENGINE
-        // ==========================================
-        function initCanvas() {
-            const c = document.getElementById('bgCanvas');
-            const ctx = c.getContext('2d');
-            
-            const resize = () => {
-                c.width = window.innerWidth;
-                c.height = window.innerHeight;
-            };
-            window.addEventListener('resize', resize);
-            resize();
-
-            const animate = () => {
-                // Clear with fade for some effects, or solid for others
-                if(currentTheme.id === 'hacker') {
-                    ctx.fillStyle = 'rgba(0,0,0,0.05)'; // Trail effect
-                    ctx.fillRect(0,0,c.width,c.height);
-                } else {
-                    ctx.clearRect(0,0,c.width,c.height);
-                }
-                
-                // Draw Theme Specific BG
-                currentTheme.renderBg(ctx, c.width, c.height);
-                
-                requestAnimationFrame(animate);
-            };
-            animate();
-        }
-
+        animate();
+      }
     </script>
-</body>
+  </body>
 </html>
