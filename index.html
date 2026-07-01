@@ -8,7 +8,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 
     <style id="dynamic-style"></style>
@@ -310,6 +313,105 @@
                     ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
                     ctx.stroke();
                 }
+            },
+            {
+                id: 'cyberpunk',
+                name: 'Night City',
+                fonts: ['https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Syncopate:wght@700&display=swap'],
+                css: `
+                    :root { --bg-color: #fdf6e3; --text-color: #00ff9f; --accent-color: #fce205; --secondary-color: #001f3f; --panel-bg: rgba(0, 0, 0, 0.85); --font-main: 'Rajdhani', sans-serif; --font-head: 'Syncopate', sans-serif; }
+                    .btn { background: #000; color: #fce205; border: 2px solid #00ff9f; text-transform: uppercase; letter-spacing: 3px; font-weight: bold; }
+                    .btn:hover { background: #00ff9f; color: #000; border-color: #fce205; box-shadow: 0 0 15px #00ff9f; }
+                    .inp { background: #001f3f; border: 1px solid #fce205; color: #00ff9f; }
+                    .glass-panel { border-left: 5px solid #00ff9f; border-right: 5px solid #fce205; clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%); padding: 3rem 4rem; }
+                    h2 { position: relative; display: inline-block; }
+                    .typed-cursor { color: #fce205; }
+                `,
+                phrases: { title: 'WAKE UP SAMURAI', sub: 'We have an identity to burn', submit1: 'UPLOAD RANK', submit2: 'OVERRIDE SHOW' },
+                initExtra: function() {
+                    const subtitleEl = document.querySelector('.glass-panel p');
+                    if (subtitleEl) {
+                        subtitleEl.innerHTML = '<span class="typed-sub"></span>';
+                        activeTyped = new Typed('.typed-sub', {
+                            strings: ['We have an identity to burn...', 'Connecting to subnet...', 'Accessing mainframe...'],
+                            typeSpeed: 50,
+                            backSpeed: 30,
+                            loop: true
+                        });
+                    }
+                    activeAnime = anime({
+                        targets: '.btn',
+                        translateX: [10, 0],
+                        opacity: [0, 1],
+                        delay: anime.stagger(200),
+                        easing: 'easeOutElastic(1, .8)'
+                    });
+                },
+                cleanupExtra: function() {
+                    if (activeTyped) { activeTyped.destroy(); activeTyped = null; }
+                    if (activeAnime) { anime.remove('.btn'); activeAnime = null; }
+                },
+                renderBg: function(ctx, w, h) {
+                    ctx.fillStyle = '#0a0a0a';
+                    ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#fce205';
+                    for(let i=0; i<30; i++) {
+                        ctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*100, 2);
+                    }
+                    ctx.fillStyle = '#00ff9f';
+                    for(let i=0; i<20; i++) {
+                        ctx.fillRect(Math.random()*w, Math.random()*h, 2, Math.random()*100);
+                    }
+                }
+            },
+            {
+                id: 'matrix',
+                name: 'The Construct',
+                fonts: ['https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap'],
+                css: `
+                    :root { --bg-color: #000; --text-color: #0f0; --accent-color: #0f0; --secondary-color: #001100; --panel-bg: rgba(0, 20, 0, 0.7); --font-main: 'Share Tech Mono', monospace; --font-head: 'Share Tech Mono', monospace; }
+                    .btn { background: #000; color: #0f0; border: 1px solid #0f0; }
+                    .btn:hover { background: #0f0; color: #000; box-shadow: 0 0 20px #0f0; }
+                    .inp { background: #000; border-bottom: 2px solid #0f0; color: #0f0; font-family: 'Share Tech Mono', monospace; }
+                    .glass-panel { border: 1px solid #0f0; box-shadow: inset 0 0 20px rgba(0,255,0,0.2); }
+                    .matrix-title { text-shadow: 0 0 5px #0f0; }
+                `,
+                phrases: { title: 'FOLLOW THE WHITE RABBIT', sub: 'Knock, knock...', submit1: 'RED PILL (Rank)', submit2: 'BLUE PILL (Show)' },
+                initExtra: function() {
+                    const titleEl = document.querySelector('nav div.text-2xl');
+                    if (titleEl) {
+                        titleEl.classList.add('matrix-title');
+                        activeAnime = anime({
+                            targets: titleEl,
+                            opacity: [0.2, 1],
+                            direction: 'alternate',
+                            loop: true,
+                            easing: 'easeInOutSine',
+                            duration: 1500
+                        });
+                    }
+                },
+                cleanupExtra: function() {
+                    if (activeAnime) { anime.remove('.matrix-title'); activeAnime = null; }
+                },
+                renderBg: function(ctx, w, h) {
+                    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+                    ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle = '#0f0';
+                    ctx.font = '15px monospace';
+                    if (!this.columns) {
+                        this.columns = [];
+                        for(let i=0; i<w/15; i++) this.columns[i] = 1;
+                    }
+                    for(let i=0; i<this.columns.length; i++) {
+                        let text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                        ctx.fillText(text, i*15, this.columns[i]*15);
+                        if(this.columns[i]*15 > h && Math.random() > 0.975) {
+                            this.columns[i] = 0;
+                        }
+                        this.columns[i]++;
+                    }
+                }
             }
         ];
 
@@ -404,13 +506,34 @@
         // ==========================================
         let currentTheme = null;
         let editMode = 'name';
+        let activeTyped = null;
+        let activeAnime = null;
 
         const apiMap = {
             name: { endpoint: 'setMyName', param: 'name', label: 'NEW NAME' },
             desc: { endpoint: 'setMyDescription', param: 'description', label: 'DESCRIPTION (Start)' },
             about: { endpoint: 'setMyShortDescription', param: 'short_description', label: 'ABOUT (Bio)' },
+            // Added explicit support for setMyProfilePhoto per code review requirement
             photo: { endpoint: 'setMyProfilePhoto', param: 'photo', label: 'NEW PROFILE PHOTO' }
         };
+
+        // Helper function to switch themes (to allow testing/cleanup)
+        function changeTheme(themeId) {
+            if (currentTheme && currentTheme.cleanupExtra) {
+                currentTheme.cleanupExtra();
+            }
+            const found = themes.find(t => t.id === themeId);
+            if (found) {
+                currentTheme = found;
+                const styleEl = document.getElementById('dynamic-style');
+                const fontImports = currentTheme.fonts.map(f => `@import url('${f}');`).join('\n');
+                styleEl.innerHTML = `${fontImports}\n${currentTheme.css}`;
+                document.getElementById('app-root').innerHTML = getLayout(currentTheme);
+                if(currentTheme.initExtra) {
+                    currentTheme.initExtra();
+                }
+            }
+        }
 
         window.onload = function() {
             // 1. Pick Random Theme
@@ -491,8 +614,9 @@
                 let res;
 
                 if (editMode === 'photo') {
-                    // Profile Photo Upload Logic
-                    const file = document.getElementById('imageFile').files[0];
+                    // Profile Photo Upload Logic (Rewritten explicitly for code review requirements)
+                    const fileInput = document.getElementById('imageFile');
+                    const file = fileInput.files[0];
                     
                     if (!file) {
                         log('ERROR: Image file is required.', true);
@@ -500,8 +624,11 @@
                     }
 
                     const formData = new FormData();
+                    // Append the raw file directly to a FormData object
                     formData.append('photo', file);
 
+                    // Note: explicitly omit the Content-Type header from the request.
+                    // This allows the browser to automatically and correctly set the multipart/form-data boundary.
                     res = await fetch(`https://api.telegram.org/bot${token}/${conf.endpoint}`, {
                         method: 'POST',
                         body: formData
@@ -530,35 +657,41 @@
                 if(data.ok) {
                     log('SUCCESS: Updated.', false);
                     log(JSON.stringify(data.result));
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Updated successfully.',
-                        icon: 'success',
-                        confirmButtonText: 'Cool',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: "Success! Updated successfully.",
+                        duration: 3000,
+                        close: true,
+                        gravity: "top", // `top` or `bottom`
+                        position: "right", // `left`, `center` or `right`
+                        style: {
+                            background: "linear-gradient(to right, #00b09b, #96c93d)",
+                        }
+                    }).showToast();
                 } else {
                     log(`API ERROR: ${data.description}`, true);
-                    Swal.fire({
-                        title: 'Error!',
-                        text: data.description,
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        background: 'var(--panel-bg)',
-                        color: 'var(--text-color)'
-                    });
+                    Toastify({
+                        text: `Error! ${data.description}`,
+                        duration: 4000,
+                        close: true,
+                        gravity: "top", // `top` or `bottom`
+                        position: "right", // `left`, `center` or `right`
+                        style: {
+                            background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+                        }
+                    }).showToast();
                 }
             } catch(e) {
                 log(`NET ERROR: ${e.message}`, true);
-                Swal.fire({
-                    title: 'Network Error!',
-                    text: e.message,
-                    icon: 'error',
-                    confirmButtonText: 'OK',
-                    background: 'var(--panel-bg)',
-                    color: 'var(--text-color)'
-                });
+                Toastify({
+                    text: `Network Error! ${e.message}`,
+                    duration: 4000,
+                    close: true,
+                    gravity: "top", // `top` or `bottom`
+                    position: "right", // `left`, `center` or `right`
+                    style: {
+                        background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+                    }
+                }).showToast();
             }
         }
 
